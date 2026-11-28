@@ -1,3 +1,7 @@
+## 1.0.2
+
+- **Auto appearance no longer shows as a change** — With Appearance set to Auto, macOS switches between Light and Dark Mode on its own, so two snapshots taken at different times of day showed a Light or Dark change you never made. When Auto is on in both snapshots, SetShot now leaves that row out. Turning Auto on or off still appears.
+
 ## 1.0.1
 
 - **Compare automatically after each snapshot** — Click **Take Snapshot**, and as soon as the snapshot is saved, SetShot compares it with the one before it and opens the results. You no longer need to select two snapshots and click **Compare** to see what you just changed. Your first snapshot is compared with the baseline for your version of macOS. If you'd rather choose comparisons yourself, turn off **Automatically compare each new snapshot with the preceding one** in Settings.

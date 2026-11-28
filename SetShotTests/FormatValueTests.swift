@@ -521,6 +521,14 @@ final class OrdinalSubjectTests: XCTestCase {
                        "An app the firewall allows — first")
     }
 
+    func testAFirewallRuleNamesTheAppOrThePath() {
+        let e = entry(prefix: "", description: "Incoming connections for {subject}")
+        XCTAssertEqual(rowDescription(entry: e, key: "com.apple.Notes"),
+                       "Incoming connections for Notes")
+        XCTAssertEqual(rowDescription(entry: e, key: "/usr/libexec/sharingd"),
+                       "Incoming connections for /usr/libexec/sharingd")
+    }
+
     func testLargeIndicesFallBackToANumber() {
         XCTAssertEqual(ordinal(10), "tenth")
         XCTAssertEqual(ordinal(11), "#11")

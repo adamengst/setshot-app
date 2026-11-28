@@ -961,4 +961,65 @@ final class DiffEngineTests: XCTestCase {
         XCTAssertEqual(siriRows(from: ("True", "1"), to: ("True", "0")),
                        ["UserPreferredVoiceTriggerPhraseType: 1 -> 0"])
     }
+
+    // MARK: - Firewall options and app list
+
+    private let olderFirewall = "Firewall :: state = 1\n"
+    private let newerFirewall = "Firewall :: state = 1\nFirewall :: stealthMode = 0\n"
+
+    func testFirewallAppsAreNotNewAgainstAnOlderSnapshot() {
+        let result = engine().parse(diffOutput: """
+            +Firewall :: stealthMode = 0
+            +Firewall-app :: company.thebrowser.Browser = block
+            """, kb: KnowledgeBase(entries: [], version: 1, updatedAt: nil),
+            beforeSnapshot: olderFirewall, afterSnapshot: newerFirewall)
+        XCTAssertTrue(result.unrecognized.isEmpty)
+        XCTAssertTrue(result.recognized.isEmpty)
+    }
+
+    func testAFirewallRuleChangeIsReported() {
+        let kb = KnowledgeBase(entries: [makeEntry(domain: "Firewall-app", keyPrefix: "")],
+                               version: 1, updatedAt: nil)
+        let result = engine().parse(diffOutput: """
+            -Firewall-app :: company.thebrowser.Browser = allow
+            +Firewall-app :: company.thebrowser.Browser = block
+            """, kb: kb, beforeSnapshot: newerFirewall, afterSnapshot: newerFirewall)
+        XCTAssertEqual(result.recognized.count, 1)
+    }
+
+    func testAnAppAddedToTheFirewallIsReported() {
+        let kb = KnowledgeBase(entries: [makeEntry(domain: "Firewall-app", keyPrefix: "")],
+                               version: 1, updatedAt: nil)
+        let result = engine().parse(diffOutput: """
+            +Firewall-app :: company.thebrowser.Browser = block
+            """, kb: kb, beforeSnapshot: newerFirewall, afterSnapshot: newerFirewall)
+        XCTAssertEqual(result.recognized.count, 1)
+    }
+
+    // MARK: - Auto appearance
+
+    private func appearanceRows(autoBefore: Bool, autoAfter: Bool) -> [String] {
+        let kb = KnowledgeBase(entries: [makeEntry(domain: "NSGlobalDomain", key: "AppleInterfaceStyle")],
+                               version: 1, updatedAt: nil)
+        func snapshot(_ auto: Bool) -> String {
+            "NSGlobalDomain :: AppleLocale = en_US\n"
+                + (auto ? "NSGlobalDomain :: AppleInterfaceStyleSwitchesAutomatically = True\n" : "")
+        }
+        return engine().parse(diffOutput: """
+            -NSGlobalDomain :: AppleInterfaceStyle = Dark
+            """, kb: kb, beforeSnapshot: snapshot(autoBefore), afterSnapshot: snapshot(autoAfter))
+            .recognized.map { $0.diff.key }
+    }
+
+    func testDarkToLightIsDroppedWhenAutoIsOnInBoth() {
+        XCTAssertEqual(appearanceRows(autoBefore: true, autoAfter: true), [])
+    }
+
+    func testDarkToLightIsReportedWhenAutoIsOff() {
+        XCTAssertEqual(appearanceRows(autoBefore: false, autoAfter: false), ["AppleInterfaceStyle"])
+    }
+
+    func testDarkToLightIsReportedWhenAutoWasTurnedOff() {
+        XCTAssertEqual(appearanceRows(autoBefore: true, autoAfter: false), ["AppleInterfaceStyle"])
+    }
 }

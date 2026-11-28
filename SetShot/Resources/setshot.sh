@@ -765,7 +765,7 @@ NOISE_PATTERN='(
 
   wallpaper :: .*\.(LastSet|LastUse)\s*=|
   wallpaper :: Spaces\.[0-9A-F-]*\.Default\.|
-  alf.*:: applications\[[0-9]+\]\.(alias|reqdata)\s*=|
+  alf.*:: applications\[|
   wallpaper :: Displays\.|
   wallpaper :: .*\.Configuration\.backgroundColor\.|
   wallpaper :: .*\.EncodedOptionValues\.values\.color\.|
@@ -1785,6 +1785,45 @@ JSEOF
     _firewall=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null \
       | sed -n 's/.*(State = *\([0-9]*\)).*/\1/p')
     echo "Firewall :: state = ${_firewall:-(unavailable)}"
+    # The Options sheet and the per-app list. These used to be read from
+    # /Library/Preferences/com.apple.alf.plist, which recent macOS no longer
+    # keeps, so a change to them went unreported. socketfilterfw answers without
+    # root. "Block all incoming connections" is left out: it is state 2 above.
+    _sff=/usr/libexec/ApplicationFirewall/socketfilterfw
+    _fw_onoff() { case "$1" in *[Oo]n|*ENABLED) echo 1 ;; *[Oo]ff|*DISABLED) echo 0 ;; *) echo "(unavailable)" ;; esac; }
+    _fw_stealth=$("$_sff" --getstealthmode 2>/dev/null | sed 's/[.[:space:]]*$//')
+    echo "Firewall :: stealthMode = $(_fw_onoff "$_fw_stealth")"
+    _fw_signed=$("$_sff" --getallowsigned 2>/dev/null)
+    _fw_builtin=$(printf '%s\n' "$_fw_signed" | grep -i 'built-in' | sed 's/[.[:space:]]*$//')
+    _fw_downloaded=$(printf '%s\n' "$_fw_signed" | grep -i 'downloaded' | sed 's/[.[:space:]]*$//')
+    echo "Firewall :: allowBuiltInSigned = $(_fw_onoff "$_fw_builtin")"
+    echo "Firewall :: allowDownloadedSigned = $(_fw_onoff "$_fw_downloaded")"
+    # One line per app, keyed by the bundle identifier of the innermost bundle
+    # holding the executable, so the app shows by name and adding an app does not
+    # renumber the rest. A tool outside any bundle, or a second entry for an
+    # identifier already used, is keyed by its path instead.
+    "$_sff" --listapps 2>/dev/null | awk '
+      /^[0-9]+ : / { sub(/^[0-9]+ : /, ""); sub(/[[:space:]]+$/, ""); path = $0; next }
+      path != "" && /incoming connections/ {
+        print path "\t" (/[Bb]lock/ ? "block" : "allow"); path = "" }
+    ' | {
+      _fw_seen=$'\n'
+      while IFS=$'\t' read -r _fw_path _fw_rule; do
+        _fw_key="$_fw_path"
+        _fw_bundle=$(printf '%s' "$_fw_path" | sed -nE 's#^(.*\.(app|appex|xpc))(/.*)?$#\1#p')
+        if [ -n "$_fw_bundle" ]; then
+          for _fw_info in "$_fw_bundle/Contents/Info.plist" "$_fw_bundle/Info.plist"; do
+            [ -f "$_fw_info" ] || continue
+            _fw_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$_fw_info" 2>/dev/null)
+            if [ -n "$_fw_id" ] && [[ "$_fw_seen" != *$'\n'"$_fw_id"$'\n'* ]]; then
+              _fw_key="$_fw_id"; _fw_seen="$_fw_seen$_fw_id"$'\n'
+            fi
+            break
+          done
+        fi
+        echo "Firewall-app :: $_fw_key = $_fw_rule"
+      done
+    } | sort
     _adm_timeout=$(security authorizationdb read system.preferences 2>/dev/null \
       | plutil -extract timeout raw -o - - 2>/dev/null)
     echo "AdminPassword :: timeout = ${_adm_timeout:-(unavailable)}"

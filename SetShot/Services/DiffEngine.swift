@@ -138,6 +138,19 @@ struct DiffEngine {
         snapshot.contains("\nBTM-login :: ") || snapshot.hasPrefix("BTM-login :: ")
     }
 
+    /// Whether a snapshot recorded the firewall's options and app list, which it does
+    /// from the release after 1.0.1 on. Keyed on the stealth mode line because it is
+    /// written every time, while the app list can be empty.
+    static func hasFirewallDetail(_ snapshot: String) -> Bool {
+        snapshot.contains("\nFirewall :: stealthMode = ")
+    }
+
+    /// Whether a snapshot has Appearance set to Auto.
+    static func appearanceIsAuto(_ snapshot: String) -> Bool {
+        let line = "NSGlobalDomain :: AppleInterfaceStyleSwitchesAutomatically = "
+        return ["True", "1"].contains { snapshot.contains("\n\(line)\($0)\n") || snapshot.hasPrefix("\(line)\($0)\n") }
+    }
+
     static let pointerColorDomain = "com.apple.universalaccess"
     static let pointerColorKeys = ["cursorFill", "cursorOutline"]
 
@@ -253,6 +266,25 @@ struct DiffEngine {
             pairs.removeAll { pair in
                 pair.domain == "BTM-login" && (pair.before == nil || pair.after == nil)
             }
+        }
+        // And for the firewall's options and app list, which a snapshot taken by 1.0.1 or
+        // earlier does not record: every app the firewall knows would appear as added.
+        if !beforeSnapshot.isEmpty, !afterSnapshot.isEmpty,
+           Self.hasFirewallDetail(beforeSnapshot) != Self.hasFirewallDetail(afterSnapshot) {
+            pairs.removeAll { pair in
+                (pair.domain == "Firewall-app"
+                    || (pair.domain == "Firewall" && pair.key != "state"))
+                    && (pair.before == nil || pair.after == nil)
+            }
+        }
+
+        // With Appearance set to Auto, macOS writes AppleInterfaceStyle itself, Dark at
+        // sunset and nothing at sunrise, so two snapshots taken at different times of day
+        // differ without anyone touching the setting. When Auto is on in both, the Light
+        // or Dark row reports the time of day, not a change, and is dropped. Turning Auto
+        // on or off still shows, as AppleInterfaceStyleSwitchesAutomatically.
+        if Self.appearanceIsAuto(beforeSnapshot), Self.appearanceIsAuto(afterSnapshot) {
+            pairs.removeAll { $0.domain == "NSGlobalDomain" && $0.key == "AppleInterfaceStyle" }
         }
 
         var recognized: [(entry: KBEntry, diff: DiffLine)] = []
