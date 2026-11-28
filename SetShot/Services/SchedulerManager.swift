@@ -61,7 +61,12 @@ struct SchedulerManager {
 
         try FileManager.default.createDirectory(at: launchAgentsDir, withIntermediateDirectories: true)
         if isInstalled { try? unload() }
-        (plist as NSDictionary).write(to: plistURL, atomically: true)
+        // NSDictionary's write reports failure only as a Bool, which went unchecked: when
+        // the folder couldn't be written, the switch turned on, nothing was saved, and the
+        // switch read as off the next time Settings opened. Throwing puts the reason in
+        // Settings instead.
+        let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        try data.write(to: plistURL, options: .atomic)
         try load()
     }
 
