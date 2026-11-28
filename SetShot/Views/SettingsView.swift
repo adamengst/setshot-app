@@ -53,13 +53,15 @@ struct SettingsView: View {
 
     private var ignoredChangesSection: some View {
         SettingsSection("Ignored Changes") {
-            Text("Some settings change so often that their notifications get annoying. Ignored changes are left out of comparisons, the Journal, and notifications. Journal entries already recorded for them are hidden and reappear if you turn the switch off.")
+            Text("Some settings change so often that their notifications get annoying. Ignored changes are left out of comparisons, the Journal, and notifications. Journal entries already recorded for them are hidden and reappear if you stop ignoring them.")
                 .font(.system(size: 14))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(IgnoredChangeGroup.allCases) { group in
                 IgnoredChangeToggle(group: group)
             }
+            IgnoredSettingsList()
+                .padding(.top, 6)
         }
     }
 
@@ -502,6 +504,51 @@ private struct IgnoredChangeToggle: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 20)
+        }
+    }
+}
+
+/// The settings ignored one at a time from a row's context menu, each with a button to
+/// stop ignoring it. Watches the stored list, so a row ignored in a comparison window
+/// appears here without reopening Settings.
+private struct IgnoredSettingsList: View {
+    @AppStorage(IgnoredSettings.defaultsKey) private var data = Data()
+
+    var body: some View {
+        let settings = IgnoredSettings.decode(data)
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Individual settings")
+                .font(.headline)
+            Text("To ignore one setting, Control-click it in a comparison or the Journal and choose Ignore Changes to This Setting.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !settings.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(settings) { setting in
+                        if setting.id != settings.first?.id { Divider() }
+                        HStack(alignment: .center, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(setting.title)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let location = setting.location {
+                                    Text(location)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            Button("Stop Ignoring") { IgnoredSettings.remove(id: setting.id) }
+                                .controlSize(.small)
+                        }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                    }
+                }
+                .background(Color.secondary.opacity(0.08))
+                .cornerRadius(8)
+            }
         }
     }
 }

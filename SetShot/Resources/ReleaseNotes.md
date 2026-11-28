@@ -1,5 +1,7 @@
 ## 1.0.2
 
+- **Ignore a single setting** — If a setting keeps turning up in comparisons and you don't care about it, Control-click it in a comparison or the Journal and choose **Ignore Changes to This Setting**. SetShot then leaves it out of comparisons, the Journal, and notifications. Settings you've ignored are listed in the Ignored Changes section of Settings, where **Stop Ignoring** starts reporting a setting again.
+
 - **Auto appearance no longer shows as a change** — With Appearance set to Auto, macOS switches between Light and Dark Mode on its own, so two snapshots taken at different times of day showed a Light or Dark change you never made. When Auto is on in both snapshots, SetShot now leaves that row out. Turning Auto on or off still appears.
 
 ## 1.0.1

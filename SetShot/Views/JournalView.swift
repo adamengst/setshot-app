@@ -8,14 +8,25 @@ struct JournalView: View {
     @State private var searchQuery = ""
     @State private var showingClearConfirm = false
     @FocusState private var searchFocused: Bool
+    /// Entries ignored from their context menu while the Journal is showing, drawn as a
+    /// line with Undo instead of vanishing. Cleared when the view goes away.
+    @State private var justIgnored: [UUID: IgnoredSetting] = [:]
+    /// Not read directly: watching the key redraws the Journal when the list changes.
+    @AppStorage(IgnoredSettings.defaultsKey) private var ignoredSettingsData = Data()
 
     /// The journal less any settings ignored in Settings. Entries are hidden, not
-    /// deleted, so they come back if the switch is turned off. Settings is another tab
-    /// of this window, so the view is rebuilt — and this re-read — on the way back.
-    private var journal: [JournalEntry] {
+    /// deleted, so they come back when the setting stops being ignored. Settings is
+    /// another tab of this window, so the view is rebuilt — and this re-read — on the
+    /// way back. Exports use this.
+    private var journal: [JournalEntry] { journal(keeping: [:]) }
+
+    /// The same, but keeping the entries just ignored here so they can show Undo.
+    private func journal(keeping kept: [UUID: IgnoredSetting]) -> [JournalEntry] {
         let ignored = IgnoredChanges.current()
         guard !ignored.isEmpty else { return appModel.journal }
-        return appModel.journal.filter { !ignored.covers(domain: $0.domain, key: $0.key) }
+        return appModel.journal.filter {
+            !ignored.covers(domain: $0.domain, key: $0.key) || kept[$0.id] != nil
+        }
     }
 
     private func filteredEntries(_ journal: [JournalEntry]) -> [JournalEntry] {
@@ -62,7 +73,7 @@ struct JournalView: View {
     var body: some View {
         // Each of these walks the whole journal, so they are worked out once per pass
         // rather than read as computed properties at every place that needs them.
-        let journal = self.journal
+        let journal = journal(keeping: justIgnored)
         let sections = sections(filteredEntries(journal))
         VStack(spacing: 0) {
             searchField(hasEntries: !journal.isEmpty)
@@ -199,19 +210,42 @@ struct JournalView: View {
             .padding()
     }
 
+    @ViewBuilder
     private func journalRow(_ entry: JournalEntry) -> some View {
-        JournalRow(entry: entry, kb: appModel.kb) { note in
-            Task { await appModel.setJournalNote(entryID: entry.id, note: note) }
-        }
-        .contextMenu {
-            Button("Delete Entry", role: .destructive) {
-                Task { await appModel.deleteJournalEntry(entry) }
+        if let setting = justIgnored[entry.id] {
+            IgnoredRowNotice(title: setting.title) {
+                IgnoredSettings.remove(id: setting.id)
+                justIgnored[entry.id] = nil
+            }
+        } else {
+            JournalRow(entry: entry, kb: appModel.kb) { note in
+                Task { await appModel.setJournalNote(entryID: entry.id, note: note) }
+            }
+            .contextMenu {
+                Button("Ignore Changes to This Setting") { ignore(entry) }
+                Divider()
+                Button("Delete Entry", role: .destructive) {
+                    Task { await appModel.deleteJournalEntry(entry) }
+                }
             }
         }
     }
 
+    private func ignore(_ entry: JournalEntry) {
+        let kbEntry = appModel.kb.entry(forDomain: entry.domain, key: entry.key)
+        let setting = IgnoredSetting(
+            entry: kbEntry, domain: entry.domain, key: entry.key,
+            title: rowDescription(domain: entry.domain, key: entry.key, kb: appModel.kb)
+                ?? entry.entryDescription,
+            location: kbEntry?.effectiveUILocation(
+                macOSMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+                ?? entry.uiLocation)
+        IgnoredSettings.add(setting)
+        justIgnored[entry.id] = setting
+    }
+
     private func sectionHeader(_ section: JournalSection) -> some View {
-        let count = section.entries.count
+        let count = section.entries.filter { justIgnored[$0.id] == nil }.count
         let isFromBaseline = section.entries.allSatisfy(\.fromBaseline)
         let label = "\(count) change\(count == 1 ? "" : "s")\(isFromBaseline ? " from baseline" : "")"
         return HStack {

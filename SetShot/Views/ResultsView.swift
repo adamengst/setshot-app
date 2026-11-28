@@ -10,6 +10,15 @@ struct ResultsView: View {
     @State private var showSubmitAllPreview = false
     @State private var submitError: String? = nil
     @State private var contentHeight: CGFloat = 0
+    /// Rows ignored from their context menu while this comparison is open, shown as a
+    /// line with Undo instead of vanishing.
+    @State private var justIgnored: [UUID: IgnoredSetting] = [:]
+    /// Not read directly: watching the key redraws the rows when the list changes.
+    @AppStorage(IgnoredSettings.defaultsKey) private var ignoredSettingsData = Data()
+
+    /// The comparison less anything ignored since it was worked out. Exports and the
+    /// Export button follow this, not the rows on screen with their Undo lines.
+    private var shownDiff: DiffResult { diff.filteringIgnored() }
 
     var body: some View {
         ScrollView {
@@ -46,7 +55,7 @@ struct ResultsView: View {
             Text(submitError ?? "")
         }
         .toolbar {
-            if !diff.recognized.isEmpty {
+            if !shownDiff.recognized.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     Menu("Export") {
                         Button("HTML…") { export(.html) }
@@ -73,10 +82,10 @@ struct ResultsView: View {
         let text: String
         switch format {
         case .html:
-            text = HTMLExporter.export(result: diff, beforeName: before.displayName,
+            text = HTMLExporter.export(result: shownDiff, beforeName: before.displayName,
                                        afterName: after.displayName, macOSMajor: macOSMajor)
         case .markdown:
-            text = MarkdownExporter.export(result: diff, beforeName: before.displayName,
+            text = MarkdownExporter.export(result: shownDiff, beforeName: before.displayName,
                                            afterName: after.displayName, macOSMajor: macOSMajor)
         }
         try? text.write(to: url, atomically: true, encoding: .utf8)
@@ -97,19 +106,43 @@ struct ResultsView: View {
     }
 
     private var recognizedSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("Recognized Changes", count: diff.recognized.count)
-            if diff.recognized.isEmpty {
+        let ignored = IgnoredChanges.current()
+        let rows = diff.recognized.filter {
+            !ignored.covers(domain: $0.diff.domain, key: $0.diff.key) || justIgnored[$0.diff.id] != nil
+        }
+        return VStack(alignment: .leading, spacing: 12) {
+            SectionHeader("Recognized Changes", count: rows.filter { justIgnored[$0.diff.id] == nil }.count)
+            if rows.isEmpty {
                 Text("No recognized changes.")
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(diff.recognized, id: \.diff.id) { item in
-                    RecognizedRow(entry: item.entry, diff: item.diff,
-                                  feedbackSubmittedIDs: feedbackSubmittedIDs,
-                                  onMarkFeedbackSubmitted: { feedbackSubmittedIDs.insert($0) })
+                ForEach(rows, id: \.diff.id) { item in
+                    if let setting = justIgnored[item.diff.id] {
+                        IgnoredRowNotice(title: setting.title) {
+                            IgnoredSettings.remove(id: setting.id)
+                            justIgnored[item.diff.id] = nil
+                        }
+                    } else {
+                        RecognizedRow(entry: item.entry, diff: item.diff,
+                                      feedbackSubmittedIDs: feedbackSubmittedIDs,
+                                      onMarkFeedbackSubmitted: { feedbackSubmittedIDs.insert($0) })
+                        .contextMenu {
+                            Button("Ignore Changes to This Setting") { ignore(item) }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private func ignore(_ item: (entry: KBEntry, diff: DiffLine)) {
+        let setting = IgnoredSetting(
+            entry: item.entry, domain: item.diff.domain, key: item.diff.key,
+            title: rowDescription(entry: item.entry, key: item.diff.key),
+            location: item.entry.effectiveUILocation(
+                macOSMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion))
+        IgnoredSettings.add(setting)
+        justIgnored[item.diff.id] = setting
     }
 
     private var unrecognizedSection: some View {
@@ -711,6 +744,30 @@ private struct SectionHeader: View {
             Text(title).font(.headline)
             Text("(\(count))").font(.subheadline).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// What a row turns into once its setting is ignored, until the comparison or Journal is
+/// left: it confirms the command, says where to reverse it, and offers Undo.
+struct IgnoredRowNotice: View {
+    let title: String
+    let onUndo: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("Changes to \u{201C}\(title)\u{201D} are now ignored. To stop ignoring them, use Ignored Changes in Settings.")
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button("Undo", action: onUndo)
+                .controlSize(.small)
+        }
+        .font(.callout)
+        .textSelection(.disabled)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.secondary.opacity(0.08))
+        .cornerRadius(8)
     }
 }
 

@@ -90,4 +90,74 @@ final class IgnoredChangesTests: XCTestCase {
 
         XCTAssertEqual(filtered.recognized.map(\.diff.key), ["servers.Wi-Fi"])
     }
+
+    // MARK: - Individual settings
+
+    private func prefixEntry(domain: String, prefix: String) -> KBEntry {
+        KBEntry(
+            id: "\(domain).\(prefix)", domain: domain, key: "", source: "defaults",
+            valueType: "string", description: "Test prefix entry",
+            uiLocation: nil, uiLocationOverrides: nil, settingsURL: nil,
+            noise: false, noiseReason: nil,
+            minMacOS: "13.0", notes: nil, aiGenerated: false,
+            contributedByIssue: nil, valueMap: nil, keyPrefix: prefix, iconBundleID: nil,
+            implicitDefault: nil, requiresHardware: nil
+        )
+    }
+
+    func testIndividualSettingHidesOnlyItsKey() {
+        let setting = IgnoredSetting(entry: row(domain: "com.apple.dock", key: "autohide").entry,
+                                     domain: "com.apple.dock", key: "autohide",
+                                     title: "Automatically hide the Dock.", location: "Desktop & Dock")
+        XCTAssertFalse(setting.isPrefix)
+        XCTAssertEqual(setting.title, "Automatically hide the Dock")
+
+        let filtered = result([
+            row(domain: "com.apple.dock", key: "autohide"),
+            row(domain: "com.apple.dock", key: "tilesize"),
+        ]).filteringIgnored(IgnoredChanges(groups: [], individual: [setting]))
+        XCTAssertEqual(filtered.recognized.map(\.diff.key), ["tilesize"])
+    }
+
+    /// Ignoring Camera access for one app must not hide it for every app, though one
+    /// prefix entry describes them all.
+    func testTemplatePrefixEntryIgnoresTheRowsOwnKey() {
+        let entry = prefixEntry(domain: "TCC-user", prefix: "kTCCServiceCamera/")
+        let setting = IgnoredSetting(entry: entry, domain: "TCC-user",
+                                     key: "kTCCServiceCamera/us.zoom.xos",
+                                     title: "Camera access for zoom.us", location: nil)
+        XCTAssertFalse(setting.isPrefix)
+        XCTAssertTrue(setting.covers(domain: "TCC-user", key: "kTCCServiceCamera/us.zoom.xos"))
+        XCTAssertFalse(setting.covers(domain: "TCC-user", key: "kTCCServiceCamera/com.apple.Safari"))
+    }
+
+    /// A numbered list is renumbered as items come and go, so ignoring one row has to
+    /// ignore the list.
+    func testNumberedListIgnoresItsPrefix() {
+        let entry = prefixEntry(domain: "dns", prefix: "nameserver[")
+        let setting = IgnoredSetting(entry: entry, domain: "dns", key: "nameserver[1]",
+                                     title: "The secondary DNS server", location: nil)
+        XCTAssertTrue(setting.isPrefix)
+        XCTAssertTrue(setting.covers(domain: "dns", key: "nameserver[3]"))
+        XCTAssertFalse(setting.covers(domain: "dns", key: "searchdomain[0]"))
+        XCTAssertFalse(setting.covers(domain: "dns-manual", key: "nameserver[0]"))
+    }
+
+    func testAddAndRemoveRoundTripThroughCurrent() throws {
+        let suite = "IgnoredChangesTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let setting = IgnoredSetting(entry: nil, domain: "com.apple.dock", key: "autohide",
+                                     title: "Automatically hide the Dock", location: nil)
+        IgnoredSettings.add(setting, defaults)
+        IgnoredSettings.add(setting, defaults)
+        XCTAssertEqual(IgnoredSettings.load(defaults).count, 1)
+        XCTAssertTrue(IgnoredChanges.current(defaults).covers(domain: "com.apple.dock", key: "autohide"))
+
+        IgnoredSettings.remove(id: setting.id, defaults)
+        XCTAssertTrue(IgnoredSettings.load(defaults).isEmpty)
+        XCTAssertNil(defaults.object(forKey: IgnoredSettings.defaultsKey))
+        XCTAssertTrue(IgnoredChanges.current(defaults).isEmpty)
+    }
 }
