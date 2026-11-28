@@ -1926,6 +1926,10 @@ JSEOF
     tmutil destinationinfo 2>/dev/null | awk '
       BEGIN { n = -1 }
       /^=+$/ { n++; next }
+      # With no backup disk, tmutil prints "tmutil: No destinations configured."
+      # Read as a field, that became destination[0].tmutil, and setting up a disk
+      # later showed "No destinations configured. → (none)", as if the disk were gone.
+      /^tmutil:/ { next }
       /:/ {
         key = $0; sub(/[[:space:]]*:.*/, "", key); gsub(/[[:space:]]/, "", key)
         val = $0; sub(/^[^:]*:[[:space:]]*/, "", val)

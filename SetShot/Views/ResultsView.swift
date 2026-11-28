@@ -579,6 +579,9 @@ func recognizedRowText(description: String, location: String?, old: String, new:
 /// claim the app went (submissions issues 372, 373). "Removed" is true of all three.
 func missingValueText(counterpart: String, isAfter: Bool, domain: String = "") -> String {
     if domain == "BTM" || domain == "BTM-system" || domain == "BTM-login" { return isAfter ? "Removed" : "Not listed" }
+    // A Time Machine destination that is absent means there was no backup disk, and
+    // "(none)" in that spot read as SetShot saying Time Machine had nothing set up.
+    if domain == "timemachine" { return isAfter ? "Removed" : "No backup disk" }
     guard counterpart.lowercased() == "installed" else { return "(none)" }
     return isAfter ? "Removed" : "Not installed"
 }

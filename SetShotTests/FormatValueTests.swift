@@ -622,6 +622,13 @@ final class TwoPartGrantSubjectTests: XCTestCase {
         XCTAssertEqual(missingValueText(counterpart: "", isAfter: true), "(none)")
     }
 
+    // MARK: - Time Machine destinations (issue 466)
+
+    func testAMissingTimeMachineDiskSaysSo() {
+        XCTAssertEqual(missingValueText(counterpart: "Chronos", isAfter: false, domain: "timemachine"), "No backup disk")
+        XCTAssertEqual(missingValueText(counterpart: "Chronos", isAfter: true, domain: "timemachine"), "Removed")
+    }
+
     // MARK: - Login Items & Extensions records (issues 372, 373)
 
     func testADisappearedBackgroundItemSaysRemoved() {
