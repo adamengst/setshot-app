@@ -157,7 +157,7 @@ struct ResultsView: View {
                     .foregroundStyle(.secondary)
             } else {
                 if diff.unrecognizedOverflow > 0 {
-                    Text("\(diff.unrecognized.count) of \(diff.unrecognized.count + diff.unrecognizedOverflow) unrecognized changes shown. The remaining \(diff.unrecognizedOverflow) are likely from a snapshot taken before a SetShot update changed what is captured — retake your baseline snapshot to clear them.")
+                    Text("\(diff.unrecognized.count) of \(diff.unrecognized.count + diff.unrecognizedOverflow) unrecognized changes shown. A count this high usually means macOS or SetShot was updated between the two snapshots. Take a new snapshot and compare against it from now on.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
