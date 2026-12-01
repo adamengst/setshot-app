@@ -4,6 +4,8 @@
 
 - **Auto appearance no longer shows as a change** — With Appearance set to Auto, macOS switches between Light and Dark Mode on its own, so two snapshots taken at different times of day showed a Light or Dark change you never made. When Auto is on in both snapshots, SetShot now leaves that row out. Turning Auto on or off still appears.
 
+- **Scheduled snapshots report why they can't be set up** — If SetShot couldn't save the schedule, the Take Automatic Snapshots switch turned on but no snapshots were taken, and the switch was off again the next time you opened Settings. SetShot now shows the reason under the switch. When the cause is a LaunchAgents folder that another app's installer left owned by root, the message gives the Terminal command that fixes it.
+
 - **Clearer Time Machine rows** — Comparing against a snapshot taken before Time Machine was set up, such as the baseline, showed a row reading “No destinations configured. → (none)”, which looked as though your backup disk had gone. That row is gone, and a backup disk that wasn't there before now reads “No backup disk” instead of “(none)”.
 
 ## 1.0.1

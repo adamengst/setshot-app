@@ -18,6 +18,10 @@ struct SettingsView: View {
     @State private var scheduleWeekday: Int = Self.loadedWeekday()
     @State private var scheduleDay: Int = Self.loadedDay()
     @State private var errorMessage: String?
+    /// Set while a failed change puts the switch back, so that onChange doesn't treat
+    /// the put-back as the user's choice. It did, and turning the schedule off
+    /// succeeded and cleared the error before anyone could read it.
+    @State private var isRevertingSwitch = false
 
     private enum ScheduleUnit: String {
         case minutes, hours, day, week, month
@@ -230,6 +234,10 @@ struct SettingsView: View {
             Toggle("Take automatic snapshots", isOn: $isEnabled)
                 .disabled(Translocation.isActive)
                 .onChange(of: isEnabled) { enabled in
+                    if isRevertingSwitch {
+                        isRevertingSwitch = false
+                        return
+                    }
                     if enabled { requestNotificationPermission() }
                     toggleScheduler(enabled: enabled)
                 }
@@ -253,6 +261,8 @@ struct SettingsView: View {
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(.red)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -353,6 +363,7 @@ struct SettingsView: View {
             errorMessage = nil
         } catch {
             errorMessage = "Failed: \(error.localizedDescription)"
+            isRevertingSwitch = true
             isEnabled = !enabled
         }
     }

@@ -49,7 +49,28 @@ struct SchedulerManager {
     /// Raised rather than writing a schedule that cannot survive the session.
     enum SchedulerError: LocalizedError {
         case translocated
-        var errorDescription: String? { Translocation.advice }
+        case folderOwnedByOther(owner: String)
+        var errorDescription: String? {
+            switch self {
+            case .translocated:
+                return Translocation.advice
+            case .folderOwnedByOther(let owner):
+                return "SetShot can't save the schedule because the LaunchAgents folder in your "
+                    + "Library folder belongs to \(owner), not to you. Another app's installer "
+                    + "probably changed it. To fix it, run this command in Terminal, enter your "
+                    + "password, and turn the switch on again:\n\n"
+                    + "sudo chown \(NSUserName()) ~/Library/LaunchAgents"
+            }
+        }
+    }
+
+    /// The name of the folder's owner when that isn't `userID`, which is the usual reason
+    /// a write to LaunchAgents fails. Nil when the user owns it or it can't be read.
+    static func otherOwner(of folder: URL, userID: uid_t = getuid()) -> String? {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: folder.path),
+              let ownerID = (attrs[.ownerAccountID] as? NSNumber)?.uint32Value,
+              ownerID != userID else { return nil }
+        return attrs[.ownerAccountName] as? String ?? "user \(ownerID)"
     }
 
     static func install(schedule: SnapshotSchedule) throws {
@@ -66,7 +87,15 @@ struct SchedulerManager {
         // switch read as off the next time Settings opened. Throwing puts the reason in
         // Settings instead.
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-        try data.write(to: plistURL, options: .atomic)
+        do {
+            try data.write(to: plistURL, options: .atomic)
+        } catch {
+            // Seen in the wild: an installer left ~/Library/LaunchAgents owned by root.
+            if let owner = otherOwner(of: launchAgentsDir) {
+                throw SchedulerError.folderOwnedByOther(owner: owner)
+            }
+            throw error
+        }
         try load()
     }
 
