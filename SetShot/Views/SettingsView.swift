@@ -156,19 +156,39 @@ struct SettingsView: View {
     }
 
     /// Full Disk Access cannot be requested programmatically — macOS only lets it be
-    /// granted by hand — so the most SetShot can do is open the pane.
+    /// granted by hand — so the most SetShot can do is open the pane. This is the form
+    /// System Settings' own intents extension uses on macOS 27. On 27.3 (26C5047e) the
+    /// Full Disk Access pane was rebuilt and no longer answers to Privacy_AllFiles,
+    /// in this form or the older com.apple.preference.security one: both stop at
+    /// Privacy & Security, scrolled to the Full Disk Access row. No other anchor
+    /// exists for it. Try again on later releases.
     static let fullDiskAccessSettingsURL = URL(
-        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
+
+    /// macOS 27 moved the per-user privacy database, which holds the camera,
+    /// microphone, contacts and Automation grants, where Full Disk Access does not
+    /// reach. Only the system-wide grants can be read from then on.
+    static var perUserPermissionsReadable: Bool {
+        !ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
+    }
 
     private var fdaDescription: AttributedString {
+        let readable = Self.perUserPermissionsReadable
+        let what = readable
+            ? "which apps have been granted access to the microphone, camera, contacts, and similar resources"
+            : "which apps have Full Disk Access, can control your Mac, or can record the screen"
+        let note = readable
+            ? ""
+            : " macOS 27 doesn\u{2019}t let any app see which apps can use the camera, microphone, contacts, and similar resources."
         if fdaGranted == true {
-            var str = AttributedString("SetShot is detecting which apps have been granted access to the microphone, camera, contacts, and similar resources. To turn this off, remove SetShot from the list in ")
+            var str = AttributedString("SetShot is detecting \(what).\(note) To turn this off, remove SetShot from the list in ")
             var link = AttributedString("System Settings \u{2192} Privacy & Security \u{2192} Full Disk Access.")
             link.link = Self.fullDiskAccessSettingsURL
             str += link
             return str
         }
-        var str = AttributedString("For SetShot to detect which apps have been granted access to the microphone, camera, contacts, and similar resources, it needs Full Disk Access, which must be turned on manually. You can do so in ")
+        var str = AttributedString("For SetShot to detect \(what), it needs Full Disk Access, which must be turned on manually.\(note) You can do so in ")
         var link = AttributedString("System Settings \u{2192} Privacy & Security \u{2192} Full Disk Access.")
         link.link = Self.fullDiskAccessSettingsURL
         str += link

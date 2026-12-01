@@ -6,6 +6,10 @@
 
 - **Scheduled snapshots report why they can't be set up** — If SetShot couldn't save the schedule, the Take Automatic Snapshots switch turned on but no snapshots were taken, and the switch was off again the next time you opened Settings. SetShot now shows the reason under the switch. When the cause is a LaunchAgents folder that another app's installer left owned by root, the message gives the Terminal command that fixes it.
 
+- **Privacy permissions on macOS 27** — macOS 27 keeps the list of apps that can use the camera, microphone, contacts, Automation, and similar permissions where no other app can read it, even with Full Disk Access. Comparing a snapshot from before the upgrade with one taken after it reported every one of those permissions as revoked. SetShot now leaves them out of such a comparison and explains why, and Settings says what it can still detect: which apps have Full Disk Access, can control your Mac, or can record the screen.
+
+- **No false Full Disk Access changes after updating to macOS 27.3** — Earlier versions of macOS listed apps that had tried and failed to read protected files in the Full Disk Access list, with their switches off. macOS 27.3 removes them, which made a comparison across the update report each one as a change. SetShot now leaves those out.
+
 - **Clearer Time Machine rows** — Comparing against a snapshot taken before Time Machine was set up, such as the baseline, showed a row reading “No destinations configured. → (none)”, which looked as though your backup disk had gone. That row is gone, and a backup disk that wasn't there before now reads “No backup disk” instead of “(none)”.
 
 ## 1.0.1

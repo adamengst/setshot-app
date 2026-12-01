@@ -145,6 +145,19 @@ struct DiffEngine {
         snapshot.contains("\nFirewall :: stealthMode = ")
     }
 
+    /// Whether a snapshot could read the per-user privacy database, which holds the
+    /// camera, microphone, contacts, Automation and folder grants. macOS 27 moved it
+    /// where Full Disk Access does not reach. A snapshot taken before the
+    /// `TCC :: user_available` marker existed answers by whether it recorded any
+    /// per-user grant: a Mac with Full Disk Access always has some. Nil for an empty
+    /// snapshot, which says nothing either way.
+    static func userTCCReadable(_ snapshot: String) -> Bool? {
+        guard !snapshot.isEmpty else { return nil }
+        if snapshot.contains("TCC :: user_available = 1") { return true }
+        if snapshot.contains("TCC :: user_available = 0") { return false }
+        return snapshot.contains("\nTCC-user :: ") || snapshot.hasPrefix("TCC-user :: ")
+    }
+
     /// Whether a snapshot has Appearance set to Auto.
     static func appearanceIsAuto(_ snapshot: String) -> Bool {
         let line = "NSGlobalDomain :: AppleInterfaceStyleSwitchesAutomatically = "
@@ -433,6 +446,45 @@ struct DiffEngine {
             }
             }
         }
+
+        // The per-user grants can stop being readable while Full Disk Access stays on:
+        // macOS 27 moved their database out of reach. A snapshot from before the
+        // upgrade against one after it would otherwise report every camera,
+        // microphone, contacts and Automation grant on the Mac as revoked.
+        if let userBefore = Self.userTCCReadable(beforeSnapshot),
+           let userAfter = Self.userTCCReadable(afterSnapshot),
+           userBefore != userAfter {
+            pairs.removeAll { $0.domain == "TCC-user" }
+            if tccVisibilityWarning == nil {
+                tccVisibilityWarning = userBefore
+                    ? "SetShot could read which apps may use the camera, microphone, contacts, "
+                      + "Automation and similar permissions for the earlier snapshot but not the "
+                      + "later one. macOS 27 keeps those permissions where no other app can read "
+                      + "them, even with Full Disk Access, so they are left out of these results. "
+                      + "Full Disk Access, Accessibility, Screen Recording and Input Monitoring "
+                      + "are still compared."
+                    : "SetShot could read which apps may use the camera, microphone, contacts, "
+                      + "Automation and similar permissions for the later snapshot but not the "
+                      + "earlier one, so they are left out of these results, because they reflect "
+                      + "what SetShot could read rather than anything that changed."
+            }
+        }
+        // Until macOS 27.3, an app that tried to read protected files without Full Disk
+        // Access got a denied row, which put it in the Full Disk Access list with its
+        // switch off. 27.3 deleted those rows and stopped writing them: on one Mac, 41
+        // of 61 vanished in the update, every one of them denied. Denied and absent both
+        // mean the app has no access, so a row that is denied on one side and missing
+        // on the other says nothing changed. Turning a switch off still shows, as 2 → 0.
+        pairs.removeAll { pair in
+            pair.domain.hasPrefix("TCC-")
+                && pair.key.hasPrefix("kTCCServiceSystemPolicyAllFiles/")
+                && ((pair.before == "0" && (pair.after ?? "").isEmpty)
+                    || ((pair.before ?? "").isEmpty && pair.after == "0"))
+        }
+
+        // A capture marker, not a setting. It appears as new against any snapshot taken
+        // before it existed.
+        pairs.removeAll { $0.domain == "TCC" && $0.key == "user_available" }
 
         // While a laptop runs on battery, macOS substitutes a still image for a
         // dynamic desktop or aerial and rewrites the SystemDefault entry to match,

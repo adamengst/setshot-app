@@ -147,7 +147,7 @@ By default, SetShot takes snapshots without requesting any special permissions. 
 
   ![The Media & Apple Music permission dialog](images/PermissionMusicAccess.png)
 
-- **App Privacy Permissions:** When enabled, SetShot reads the system privacy database to detect which apps have been granted access to the microphone, camera, contacts, and similar resources. This requires **Full Disk Access** — grant it in **System Settings → Privacy & Security → Full Disk Access**, or use the button in Settings → Optional Data Sources.
+- **App Privacy Permissions:** When enabled, SetShot reads the system privacy database to detect which apps have been granted access to the microphone, camera, contacts, and similar resources. macOS 27 keeps those permissions where no other app can read them, so on macOS 27 and later SetShot detects only which apps have Full Disk Access, can control your Mac, or can record the screen. This requires **Full Disk Access** — grant it in **System Settings → Privacy & Security → Full Disk Access**, or use the button in Settings → Optional Data Sources.
 
 One more permission is used when automatic snapshots are enabled:
 

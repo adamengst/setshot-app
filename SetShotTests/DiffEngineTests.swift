@@ -710,6 +710,73 @@ final class DiffEngineTests: XCTestCase {
         XCTAssertTrue(result.limitedAccessWarning?.contains("lost Full Disk Access") == true)
     }
 
+    // macOS 27 moved the per-user privacy database out of Full Disk Access's reach.
+    // A snapshot from before the upgrade has hundreds of per-user grants and one from
+    // after it has none, with `TCC :: available` still 1 on both sides.
+    private let preUpgrade = """
+        TCC :: available = 1
+        TCC-user :: kTCCServiceCamera/us.zoom.xos = 2
+        TCC-user :: kTCCServiceMediaLibrary/com.apple.Music = 2
+        TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.b = 2
+        """
+    private let postUpgrade = """
+        TCC :: available = 1
+        TCC :: user_available = 0
+        TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.b = 0
+        """
+
+    func testPerUserGrantsLostToMacOS27AreWithheld() {
+        let result = engine().parse(diffOutput: """
+            +TCC :: user_available = 0
+            -TCC-user :: kTCCServiceCamera/us.zoom.xos = 2
+            -TCC-user :: kTCCServiceMediaLibrary/com.apple.Music = 2
+            -TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.b = 2
+            +TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.b = 0
+            """, kb: tccKB(), beforeSnapshot: preUpgrade, afterSnapshot: postUpgrade)
+
+        let keys = result.recognized.map(\.diff.key) + result.unrecognized.map(\.key)
+        XCTAssertEqual(keys, ["kTCCServiceSystemPolicyAllFiles/com.example.b"],
+                       "Only the system-wide grant changed")
+        XCTAssertTrue(result.limitedAccessWarning?.contains("macOS 27") == true,
+                      "Expected an explanation, got: \(result.limitedAccessWarning ?? "nil")")
+    }
+
+    func testPerUserGrantsCompareNormallyWhenBothSidesCanReadThem() {
+        let after = preUpgrade + "\nTCC :: user_available = 1"
+        let result = engine().parse(diffOutput: """
+            +TCC :: user_available = 1
+            -TCC-user :: kTCCServiceMediaLibrary/com.apple.Music = 2
+            +TCC-user :: kTCCServiceMediaLibrary/com.apple.Music = 0
+            """, kb: tccKB(), beforeSnapshot: preUpgrade, afterSnapshot: after)
+
+        XCTAssertEqual(result.recognized.map(\.diff.key), ["kTCCServiceMediaLibrary/com.apple.Music"])
+        XCTAssertTrue(result.unrecognized.isEmpty, "The marker is not a setting")
+        XCTAssertNil(result.limitedAccessWarning)
+    }
+
+    func testFullDiskAccessDenialsDroppedBy27_3AreNotChanges() {
+        // macOS 27.3 deleted the denied rows it had written for apps that tried to read
+        // protected files, and stopped writing them.
+        let result = engine().parse(diffOutput: """
+            -TCC-system :: kTCCServiceSystemPolicyAllFiles/us.zoom.xos = 0
+            -TCC-system :: kTCCServiceSystemPolicyAllFiles/com.google.Chrome = 0
+            -TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.revoked = 2
+            +TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.revoked = 0
+            """, kb: tccKB())
+        XCTAssertEqual(result.recognized.map(\.diff.key),
+                       ["kTCCServiceSystemPolicyAllFiles/com.example.revoked"],
+                       "Only the switch someone turned off is a change")
+    }
+
+    func testTwoMacOS27SnapshotsCompareNormally() {
+        let result = engine().parse(diffOutput: """
+            -TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.b = 0
+            +TCC-system :: kTCCServiceSystemPolicyAllFiles/com.example.b = 2
+            """, kb: tccKB(), beforeSnapshot: postUpgrade, afterSnapshot: postUpgrade)
+        XCTAssertEqual(result.recognized.count, 1)
+        XCTAssertNil(result.limitedAccessWarning)
+    }
+
     func testSemanticDuplicatesSkipped() {
         // "1" and "true" are semantically equal — should not appear in results
         let kb = KnowledgeBase(entries: [], version: 1, updatedAt: nil)

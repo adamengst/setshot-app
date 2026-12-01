@@ -1716,8 +1716,8 @@ JSEOF
     section "TCC PRIVACY DATABASE"
     # Privacy permissions — Full Disk Access, Media & Apple Music, camera, microphone
     # and the rest — live in two SQLite databases, both gated by Full Disk Access:
-    # per-user grants in ~/Library/Application Support, system-wide grants in
-    # /Library/Application Support. The system database is world-readable by POSIX
+    # per-user grants in ~/Library/Application Support (until macOS 27; see
+    # user_available below), system-wide grants in /Library/Application Support. The system database is world-readable by POSIX
     # mode but TCC still denies access(2) on it, so Full Disk Access is required for
     # both regardless of what `ls -l` suggests.
     #
@@ -1737,6 +1737,18 @@ JSEOF
       echo "TCC :: available = 1"
     else
       echo "TCC :: available = 0"
+    fi
+
+    # macOS 27 moved the per-user database into a protected system container that
+    # Full Disk Access does not open, so from 27 on only the system-wide grants
+    # (Full Disk Access, Accessibility, Screen Recording, Input Monitoring) can be
+    # read. Camera, microphone, contacts, Automation and the folder grants are
+    # per-user. Recorded separately so a comparison across the upgrade can tell
+    # "those grants were revoked" apart from "SetShot can no longer see them".
+    if [ -r "$USER_TCC" ]; then
+      echo "TCC :: user_available = 1"
+    else
+      echo "TCC :: user_available = 0"
     fi
 
     # The same idea for Media & Apple Music. Without that permission the media
