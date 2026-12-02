@@ -206,7 +206,7 @@ struct SettingsView: View {
             str += link
             return str
         }
-        var str = AttributedString("For SetShot to read settings from the Music app, Home Sharing, and related systems, it needs Media & Apple Music access. When you enable this toggle, macOS will ask for permission on the next snapshot. You can review or revoke this in ")
+        var str = AttributedString("For SetShot to read settings from the Music app, Home Sharing, and related systems, it needs Media & Apple Music access. Click the button below and then Allow, or turn on SetShot in ")
         var link = AttributedString("System Settings \u{2192} Privacy & Security \u{2192} Media & Apple Music.")
         link.link = Self.mediaSettingsURL
         str += link
