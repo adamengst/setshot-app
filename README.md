@@ -1,4 +1,4 @@
-# SetShot 1.0
+# SetShot 1.1
 
 SetShot takes a snapshot of the macOS settings on your Mac, then compares two snapshots to show what changed and what each change means. Reasons to use it:
 
@@ -38,6 +38,14 @@ Journal view keeps a running history of recognized changes from all your compari
 
 ---
 
+## Ignored changes
+
+Some settings change so often on their own that they bury the changes you care about. To stop seeing one, Control-click it in a comparison or the Journal and choose **Ignore Changes to This Setting**. The **Ignored Changes** section of Settings also has switches for ignoring changes to sound devices, screenshot settings, wallpaper, and the DNS servers that come with each network you join.
+
+SetShot leaves ignored changes out of comparisons, the Journal, and notifications. To start seeing a setting again, click **Stop Ignoring** next to it in Settings, or turn off its switch.
+
+---
+
 ## Automatic snapshots
 
 SetShot can take snapshots on a schedule — every N minutes or hours, daily, weekly, or monthly. Click **Settings** to configure it. Snapshots happen in the background without the app window appearing, and they accumulate into a history. When a scheduled snapshot finds recognized changes, a notification appears; click it to open the comparison.
@@ -51,7 +59,7 @@ The first time you enable automatic snapshots, macOS will ask for Notifications 
 By default, SetShot takes snapshots without requesting any special permissions. Two optional data sources expand what SetShot captures. Each depends on a macOS permission rather than a switch in SetShot; **Settings → Optional Data Sources** shows whether each one is enabled:
 
 * **Music & Media Settings** — reads Music, Home Sharing, and related preferences once SetShot has **Media & Apple Music** access. Click **Request Media & Apple Music Access** in Settings → Optional Data Sources, then click **Allow**. macOS remembers your choice.
-* **App Privacy Permissions** — detects which apps have been granted access to the microphone, camera, contacts, and similar resources. On macOS 27 and later, no app can see those, so SetShot detects which apps have Full Disk Access, can control your Mac, or can record the screen. It also captures login items, Focus, and the settings for Messages, Mail, Contacts, and Home. To do this, SetShot requires **Full Disk Access**, which you can grant from the same Settings pane or in **System Settings → Privacy & Security → Full Disk Access**. On macOS 27.3 and later, turning it on brings up two dialogs: click **Bypass System Protections** in the first, then in the second click **OK** next to each item so it changes to **Undo**, and click **Turn On Full Disk Access**.
+* **App Privacy Permissions** — detects which apps have been granted access to the microphone, camera, contacts, and similar resources. On macOS 27 and later, no app can see those, so SetShot detects which apps have Full Disk Access, can control your Mac, or can record the screen. It also captures login items, Focus, and the settings for Messages, Mail, Contacts, and Home. To do this, SetShot requires **Full Disk Access**, which you can grant in **System Settings → Privacy & Security → Full Disk Access**. On macOS 27.3 and later, turning it on brings up two dialogs: click **Bypass System Protections** in the first, then in the second click **OK** next to each item so it changes to **Undo**, and click **Turn On Full Disk Access**.
 
 Neither is required. Without them, SetShot captures fewer settings and everything else works normally.
 

@@ -2763,6 +2763,28 @@
     }
   },
   {
+    "id": "globaldomain.NSRequiresAquaSystemAppearance",
+    "domain": "NSGlobalDomain",
+    "key": "NSRequiresAquaSystemAppearance",
+    "source": "defaults",
+    "value_type": "bool",
+    "description": "Whether apps keep the light appearance when the Mac is in Dark Mode",
+    "ui_location": "Terminal: defaults write -g NSRequiresAquaSystemAppearance. System Settings has no control for it",
+    "settings_url": null,
+    "value_map": {
+      "1": "On",
+      "0": "Off",
+      "True": "On",
+      "False": "Off"
+    },
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "13.0",
+    "notes": "Hidden default. Apps can also set this key for themselves in their Info.plist.",
+    "ai_generated": false,
+    "contributed_by_issue": 508
+  },
+  {
     "id": "globaldomain.AppleScrollAnimationEnabled",
     "domain": "NSGlobalDomain",
     "key": "AppleScrollAnimationEnabled",

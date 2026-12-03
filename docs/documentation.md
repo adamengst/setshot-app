@@ -140,6 +140,8 @@ You can also ignore one setting at a time. Control-click it in a comparison or t
 
 Ignored changes are left out of comparisons, the Journal, Journal exports, and notifications. A scheduled snapshot whose only changes are ignored counts as having no changes, so **Delete scheduled snapshots with no changes** removes it. Journal entries recorded before you started ignoring a setting are hidden rather than deleted, and they reappear if you stop ignoring it. Changes that occur while a setting is ignored are not recorded, so they won't come back.
 
+![The Ignored Changes section of Settings](images/ScreenshotIgnoredChanges.png)
+
 ## Optional Permissions
 
 By default, SetShot takes snapshots without requesting any special permissions. Two optional data sources expand what SetShot captures. Each depends on a macOS permission rather than a switch in SetShot: **Settings → Optional Data Sources** shows whether each one is enabled and has a button for granting or reviewing it.
@@ -148,9 +150,9 @@ By default, SetShot takes snapshots without requesting any special permissions. 
 
   ![The Media & Apple Music permission dialog](images/PermissionMusicAccess.png)
 
-- **App Privacy Permissions:** With **Full Disk Access**, SetShot reads the system privacy database to detect which apps have been granted access to the microphone, camera, contacts, and similar resources. macOS 27 keeps those permissions where no other app can read them, so on macOS 27 and later SetShot detects only which apps have Full Disk Access, can control your Mac, or can record the screen. Full Disk Access also lets SetShot capture login items, Focus, and the settings for Messages, Mail, Contacts, and Home, which macOS protects the same way. Grant it in **System Settings → Privacy & Security → Full Disk Access**, or use the button in Settings → Optional Data Sources. To stop, switch off SetShot in the same Full Disk Access list.
+- **App Privacy Permissions:** With **Full Disk Access**, SetShot reads the system privacy database to detect which apps have been granted access to the microphone, camera, contacts, and similar resources. macOS 27 keeps those permissions where no other app can read them, so on macOS 27 and later, SetShot detects only which apps have Full Disk Access, can control your Mac, or can record the screen. Full Disk Access also lets SetShot capture login items, Focus, and the settings for Messages, Mail, Contacts, and Home, which macOS protects the same way. Grant it in **System Settings → Privacy & Security → Full Disk Access**. To stop, switch off SetShot in the same Full Disk Access list.
 
-  On macOS 27.3 and later, turning on SetShot's Full Disk Access switch brings up two dialogs. In the first, which offers to let you choose folders instead, click **Bypass System Protections**.
+  On macOS 27.3 and later, turning on SetShot's Full Disk Access switch brings up two dialogs. In the first, which offers to let you choose specific folders instead, click **Bypass System Protections**.
 
   ![The dialog offering to choose folders instead of Full Disk Access](images/PermissionFullDiskAccess1.png)
 

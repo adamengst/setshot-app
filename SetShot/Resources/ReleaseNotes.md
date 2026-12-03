@@ -1,12 +1,12 @@
 ## 1.1
 
-- **Ignore a single setting** — If a setting keeps turning up in comparisons and you don't care about it, Control-click it in a comparison or the Journal and choose **Ignore Changes to This Setting**. SetShot then leaves it out of comparisons, the Journal, and notifications. Settings you've ignored are listed in the Ignored Changes section of Settings, where **Stop Ignoring** starts reporting a setting again.
+- **Ignore a single setting** — If a setting keeps turning up in comparisons and you don't care about it, Control-click it in a comparison or the Journal and choose **Ignore Changes to This Setting**. SetShot then leaves it out of comparisons, the Journal, and notifications. Settings you've ignored are listed in the Ignored Changes section of Settings, where you can click **Stop Ignoring** to start reporting a setting again.
 
-- **Ignore wallpaper changes** — A new switch in the Ignored Changes section of Settings leaves out changes to the wallpaper picture and how it fills the screen. The screen saver is still reported.
+- **Ignore wallpaper changes** — A new switch in the Ignored Changes section of Settings leaves out changes to the wallpaper picture and how it fills the screen. Changes to the screen saver are still reported.
 
 - **Auto appearance no longer shows as a change** — With Appearance set to Auto, macOS switches between Light and Dark Mode on its own, so two snapshots taken at different times of day showed a Light or Dark change you never made. When Auto is on in both snapshots, SetShot now leaves that row out. Turning Auto on or off still appears.
 
-- **Scheduled snapshots report why they can't be set up** — If SetShot couldn't save the schedule, the Take Automatic Snapshots switch turned on but no snapshots were taken, and the switch was off again the next time you opened Settings. SetShot now shows the reason under the switch. When the cause is a LaunchAgents folder that another app's installer left owned by root, the message gives the Terminal command that fixes it.
+- **Scheduled snapshots report why they can't be set up** — If SetShot can't save the schedule, probably due to wacky permissions, it now shows the reason under the Take Automatic Snapshots switch. When the cause is a LaunchAgents folder that another app's installer left owned by root, the message gives the Terminal command that fixes it.
 
 - **Privacy permissions on macOS 27** — macOS 27 keeps the list of apps that can use the camera, microphone, contacts, Automation, and similar permissions where no other app can read it, even with Full Disk Access. Comparing a snapshot from before the upgrade with one taken after it reported every one of those permissions as revoked. SetShot now leaves them out of such a comparison and explains why, and Settings says what it can still detect: which apps have Full Disk Access, can control your Mac, or can record the screen.
 
@@ -14,11 +14,13 @@
 
 - **Time Machine settings without Full Disk Access** — Snapshots taken without Full Disk Access left out Time Machine's settings, such as whether backups run automatically. SetShot now reads them either way. If SetShot doesn't have Full Disk Access, a comparison with a snapshot from an earlier version lists them as added.
 
-- **What Full Disk Access is for** — Settings now says everything Full Disk Access lets SetShot capture: login items, Focus, and the settings for Messages, Mail, Contacts, and Home, as well as which apps have certain permissions. A snapshot taken without it now says Full Disk Access is what's missing from its login items section, instead of asking for administrator access.
+- **What Full Disk Access is for** — Settings now lists what Full Disk Access lets SetShot capture: login items, Focus, the settings for Messages, Mail, Contacts, and Home, and which apps have certain permissions.
 
 - **System & App Protection Override in macOS 27.3** — macOS 27.3 lets you limit which apps another app can control. With Full Disk Access, SetShot now reports each of those apps, and whether control is allowed at any time or only after asking.
 
 - **No false Full Disk Access changes after updating to macOS 27.3** — Earlier versions of macOS listed apps that had tried and failed to read protected files in the Full Disk Access list, with their switches off. macOS 27.3 removes them, which made a comparison across the update report each one as a change. SetShot now leaves those out.
+
+- **Firewall changes are tracked** — SetShot now reports changes to the firewall's options, such as stealth mode, and to which apps can receive incoming connections. Recent versions of macOS no longer store these settings where SetShot used to look, so it missed them.
 
 - **Clearer Time Machine rows** — Comparing against a snapshot taken before Time Machine was set up, such as the baseline, showed a row reading “No destinations configured. → (none)”, which looked as though your backup disk had gone. That row is gone, and a backup disk that wasn't there before now reads “No backup disk” instead of “(none)”.
 
