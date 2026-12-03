@@ -10,7 +10,7 @@ import Foundation
 struct MarkdownExporter {
 
     static func export(result: DiffResult, beforeName: String, afterName: String,
-                       macOSMajor: Int) -> String {
+                       macOS: OperatingSystemVersion) -> String {
         var out = "# SetShot — \(StoredSnapshot.exportComputerName)\n\n"
         out += "\(beforeName) → \(afterName)\n\n"
         let n = result.recognized.count
@@ -21,7 +21,7 @@ struct MarkdownExporter {
         out += "\n"
         for item in result.recognized {
             out += row(description: rowDescription(entry: item.entry, key: item.diff.key),
-                       location: item.entry.effectiveUILocation(macOSMajor: macOSMajor),
+                       location: item.entry.effectiveUILocation(macOS: macOS),
                        before: item.diff.beforeValue.isEmpty ? missingValueText(counterpart: item.diff.afterValue, isAfter: false, domain: item.diff.domain)
                            : formatValue(item.diff.beforeValue, key: item.diff.key,
                                          valueMap: item.entry.valueMap,

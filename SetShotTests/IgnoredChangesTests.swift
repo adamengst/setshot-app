@@ -91,6 +91,42 @@ final class IgnoredChangesTests: XCTestCase {
         XCTAssertEqual(filtered.recognized.map(\.diff.key), ["servers.Wi-Fi"])
     }
 
+    func testWallpaperGroupHidesThePictureButNotScreenSaverOrScope() {
+        let filtered = result([
+            row(domain: "wallpaper", key: "AllSpacesAndDisplays.Desktop.Content.Choices[0].Files[0].relative"),
+            row(domain: "wallpaper", key: "SystemDefault.Desktop.Content.Choices[0].Configuration.placement"),
+            row(domain: "wallpaper", key: "AllSpacesAndDisplays.Linked.Content.Choices[0].Configuration.assetID"),
+            row(domain: "wallpaper", key: "Spaces..Displays.37D8832A.Desktop.Content.Choices[0].Files[0].relative"),
+            row(domain: "wallpaper", key: "Spaces.0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0.Displays.37D8832A.Linked.Content.Choices[0].Configuration.assetID"),
+            row(domain: "wallpaper", key: "SystemDefault.Idle.Content.Choices[0].Configuration.module.relative"),
+            row(domain: "wallpaper", key: "AllSpacesAndDisplays.Type"),
+            row(domain: "wallpaper", key: "AllSpacesAndDisplays.Linked.Content.EncodedOptionValues.values.aerialShuffleFrequency"),
+        ]).filteringIgnored(IgnoredChanges(groups: [.wallpaper]))
+
+        XCTAssertEqual(filtered.recognized.map(\.diff.key), [
+            "SystemDefault.Idle.Content.Choices[0].Configuration.module.relative",
+            "AllSpacesAndDisplays.Type",
+            "AllSpacesAndDisplays.Linked.Content.EncodedOptionValues.values.aerialShuffleFrequency",
+        ])
+    }
+
+    /// The pattern is checked against real key shapes, which must each still resolve to
+    /// a recognized KB entry, or the switch would hide rows that never appear.
+    func testWallpaperPatternKeysAreRecognizedKBEntries() throws {
+        let kb = KnowledgeBase(entries: try TestSupport.requireKnowledgeBase(), version: 1, updatedAt: nil)
+        let ignored = IgnoredChanges(groups: [.wallpaper])
+        for key in [
+            "AllSpacesAndDisplays.Desktop.Content.Choices[0].Files[0].relative",
+            "SystemDefault.Linked.Content.Choices[0].Configuration.assetID",
+            "Spaces..Displays.37D8832A.Desktop.Content.Choices[0].Configuration.placement",
+        ] {
+            XCTAssertTrue(ignored.covers(domain: "wallpaper", key: key), key)
+            let entry = kb.entry(forDomain: "wallpaper", key: key)
+            XCTAssertNotNil(entry, key)
+            XCTAssertEqual(entry?.noise, false, key)
+        }
+    }
+
     // MARK: - Individual settings
 
     private func prefixEntry(domain: String, prefix: String) -> KBEntry {

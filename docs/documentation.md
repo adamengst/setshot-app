@@ -134,6 +134,7 @@ Some settings change so often on their own that reporting them buries the change
 - **Ignore changes to sound input and output devices:** macOS switches the microphone and speakers, including FaceTime's microphone, every time AirPods or other headphones connect or disconnect.
 - **Ignore screenshot settings changes:** the Screenshot tool remembers whether you last took a screenshot or a screen recording, and whether you captured the whole screen, a window, or a selection. Where screenshots are saved and the other Options settings are still reported.
 - **Ignore DNS changes from switching networks:** each network you join assigns its own DNS servers and search domains. DNS servers or search domains you, or an app, set manually for a connection in **System Settings → Network → Details → DNS** are still reported, because an unexpected manual server can mean something is redirecting your lookups.
+- **Ignore wallpaper changes:** the wallpaper picture and how it fills the screen, for every display. The screen saver, whether the wallpaper is also shown as the screen saver, and options such as how often aerials shuffle are still reported.
 
 You can also ignore one setting at a time. Control-click it in a comparison or the Journal and choose **Ignore Changes to This Setting**. The row is replaced by a line saying the setting is now ignored, with an **Undo** button. Settings you ignore this way are listed under **Individual settings** in the **Ignored Changes** section of Settings, each with a **Stop Ignoring** button. When macOS records a setting as a numbered list, such as text replacements or excluded Time Machine folders, ignoring one item ignores the whole list, because macOS renumbers the items whenever one is added or removed.
 
@@ -147,7 +148,15 @@ By default, SetShot takes snapshots without requesting any special permissions. 
 
   ![The Media & Apple Music permission dialog](images/PermissionMusicAccess.png)
 
-- **App Privacy Permissions:** With **Full Disk Access**, SetShot reads the system privacy database to detect which apps have been granted access to the microphone, camera, contacts, and similar resources. macOS 27 keeps those permissions where no other app can read them, so on macOS 27 and later SetShot detects only which apps have Full Disk Access, can control your Mac, or can record the screen. Grant it in **System Settings → Privacy & Security → Full Disk Access**, or use the button in Settings → Optional Data Sources. To stop, switch off SetShot in the same Full Disk Access list.
+- **App Privacy Permissions:** With **Full Disk Access**, SetShot reads the system privacy database to detect which apps have been granted access to the microphone, camera, contacts, and similar resources. macOS 27 keeps those permissions where no other app can read them, so on macOS 27 and later SetShot detects only which apps have Full Disk Access, can control your Mac, or can record the screen. Full Disk Access also lets SetShot capture login items, Focus, and the settings for Messages, Mail, Contacts, and Home, which macOS protects the same way. Grant it in **System Settings → Privacy & Security → Full Disk Access**, or use the button in Settings → Optional Data Sources. To stop, switch off SetShot in the same Full Disk Access list.
+
+  On macOS 27.3 and later, turning on SetShot's Full Disk Access switch brings up two dialogs. In the first, which offers to let you choose folders instead, click **Bypass System Protections**.
+
+  ![The dialog offering to choose folders instead of Full Disk Access](images/PermissionFullDiskAccess1.png)
+
+  The second lists what SetShot will be able to do. Click **OK** next to each item so it changes to **Undo**, and then click **Turn On Full Disk Access**. SetShot reads only system settings, never your messages, mail, photos, or browsing history.
+
+  ![The dialog listing what Full Disk Access allows, with each OK button changed to Undo](images/PermissionFullDiskAccess2.png)
 
 One more permission is used when automatic snapshots are enabled:
 

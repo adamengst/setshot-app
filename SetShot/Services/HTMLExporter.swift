@@ -5,11 +5,11 @@ struct HTMLExporter {
         result: DiffResult,
         beforeName: String,
         afterName: String,
-        macOSMajor: Int
+        macOS: OperatingSystemVersion
     ) -> String {
         let title = "SetShot — \(beforeName) vs \(afterName)"
         let rows = result.recognized.map { item in
-            row(entry: item.entry, diff: item.diff, macOSMajor: macOSMajor)
+            row(entry: item.entry, diff: item.diff, macOS: macOS)
         }.joined(separator: "\n")
 
         // Whether a snapshot was taken without a permission, or by an older version,
@@ -59,9 +59,9 @@ struct HTMLExporter {
         """
     }
 
-    private static func row(entry: KBEntry, diff: DiffLine, macOSMajor: Int) -> String {
+    private static func row(entry: KBEntry, diff: DiffLine, macOS: OperatingSystemVersion) -> String {
         let desc = htmlEscape(rowDescription(entry: entry, key: diff.key))
-        let location = entry.effectiveUILocation(macOSMajor: macOSMajor).map { "<div class=\"location\">\(htmlEscape($0))</div>" } ?? ""
+        let location = entry.effectiveUILocation(macOS: macOS).map { "<div class=\"location\">\(htmlEscape($0))</div>" } ?? ""
         let before = htmlEscape(diff.beforeValue.isEmpty ? missingValueText(counterpart: diff.afterValue, isAfter: false, domain: diff.domain)
             : formatValue(diff.beforeValue, key: diff.key, valueMap: entry.valueMap,
                           valueType: entry.valueType, counterpart: diff.afterValue))

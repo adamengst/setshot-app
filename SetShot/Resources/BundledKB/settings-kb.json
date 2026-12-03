@@ -138,13 +138,13 @@
     "source": "pmset",
     "value_type": "int",
     "description": "Computer sleep timer: minutes of inactivity before the computer sleeps. This can differ between running on battery and being plugged in, so switching power sources between snapshots can make it look like it changed even though nothing was set differently.",
-    "ui_location": "Terminal: pmset sleep \u2014 modern macOS has no System Settings control for the computer sleep timer",
+    "ui_location": "System Settings → Battery → Options → Prevent automatic sleeping on power adapter when the display is off (Energy → Prevent automatic sleeping when the display is off on a desktop Mac); otherwise Terminal: pmset sleep",
     "settings_url": null,
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "Battery \u2192 Options holds Wake for network access and low power mode, not a sleep timer; desktop Macs get a display sleep control under Energy Saver and still none for computer sleep. Issue 272.",
-    "ai_generated": true,
+    "notes": "Battery → Options holds Wake for network access and low power mode, not a sleep timer; desktop Macs get a display sleep control under Energy Saver and still none for computer sleep. Issue 272. On the power adapter, 0 and 1 are set by the Prevent automatic sleeping switch (0 = on, 1 = off), measured on macOS 27.3; see pmset.ACPower.Sleep. Also measured in a macOS 15.7.3 virtual machine, which has no battery and shows the desktop Energy pane: turning on Energy → Prevent automatic sleeping when the display is off set this to 0, turning it off set it back to 1.",
+    "ai_generated": false,
     "contributed_by_issue": 173,
     "value_map": {
       "0": "Never"
@@ -175,18 +175,18 @@
     "key": "disksleep",
     "source": "pmset",
     "value_type": "int",
-    "description": "Hard disk sleep: puts spinning hard drives to sleep when inactive (0 = disabled). This and other Battery \u2192 Options settings can differ between running on battery and being plugged in, so switching power sources between snapshots can make this look like it changed even though you didn't touch it.",
-    "ui_location": "System Settings \u2192 Battery \u2192 Options \u2192 Put hard disks to sleep when possible",
+    "description": "Hard disk sleep: puts spinning hard drives to sleep when inactive (0 = disabled). This and other Battery → Options settings can differ between running on battery and being plugged in, so switching power sources between snapshots can make this look like it changed even though you didn't touch it.",
+    "ui_location": "System Settings → Energy → Put hard disks to sleep when possible (desktop Macs); laptops have no control, only Terminal: pmset disksleep",
     "settings_url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "0 = disabled. Primarily affects Macs with spinning hard drives. Kept for snapshots taken by SetShot 1.0b26 and earlier, which ran `pmset -g` and so recorded only the power profile in use, under the bare key. Newer snapshots use `pmset -g custom` and record both profiles under `AC Power.` and `Battery Power.` keys, which have their own entries.",
-    "ai_generated": true,
+    "notes": "Primarily affects Macs with spinning hard drives. Kept for snapshots taken by SetShot 1.0b26 and earlier, which ran `pmset -g` and so recorded only the power profile in use, under the bare key. Newer snapshots use `pmset -g custom` and record both profiles under `AC Power.` and `Battery Power.` keys, which have their own entries. Measured: the Energy switch writes 10 when on and 0 when off, on a 2020 iMac running macOS 26.7.3 and in a macOS 15.7.3 virtual machine. A MacBook Pro running macOS 27.3 has no such switch in Battery → Options and reads 10, the default, on both power sources. Other values are timers in minutes set with pmset disksleep.",
+    "ai_generated": false,
     "contributed_by_issue": 150,
     "value_map": {
       "0": "Off",
-      "1": "On"
+      "10": "On"
     }
   },
   {
@@ -444,17 +444,18 @@
     "key": "AC Power.sleep",
     "source": "pmset",
     "value_type": "int",
-    "description": "Minutes of inactivity before the computer sleeps, on the power adapter",
-    "ui_location": "Terminal: pmset sleep \u2014 modern macOS has no System Settings control for the computer sleep timer, on the power adapter",
-    "settings_url": null,
+    "description": "Whether the Mac is kept from sleeping on its own while on the power adapter. Any other number is a sleep timer in minutes, which only Terminal can set",
+    "ui_location": "System Settings → Battery → Options → Prevent automatic sleeping on power adapter when the display is off (Energy → Prevent automatic sleeping when the display is off on a desktop Mac)",
+    "settings_url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "Battery \u2192 Options holds Wake for network access and low power mode, not a sleep timer; desktop Macs get a display sleep control under Energy Saver and still none for computer sleep. Matches pmset.legacy.sleep, fixed under issue 272.",
-    "ai_generated": true,
+    "notes": "Measured on a MacBook Pro running macOS 27.3: turning the switch on set this to 0, turning it off set it back to 1. Desktop Macs use the same setting for the Energy pane's switch (see PowerManagement-ACSystemSleep). A value other than 0 or 1 is a timer in minutes set with pmset sleep. Also measured in a macOS 15.7.3 virtual machine, which has no battery and shows the desktop Energy pane: turning on Energy → Prevent automatic sleeping when the display is off set this to 0, turning it off set it back to 1.",
+    "ai_generated": false,
     "contributed_by_issue": 173,
     "value_map": {
-      "0": "Never"
+      "0": "Prevent automatic sleeping on",
+      "1": "Prevent automatic sleeping off"
     }
   },
   {
@@ -485,17 +486,18 @@
     "key": "AC Power.disksleep",
     "source": "pmset",
     "value_type": "int",
-    "description": "Minutes of inactivity before hard disks are put to sleep, on the power adapter",
-    "ui_location": "System Settings \u2192 Battery \u2192 Options (laptops) / Energy \u2192 Put hard disks to sleep when possible (desktop Macs)",
+    "description": "Whether hard disks are put to sleep when possible, on the power adapter. Any number other than 0 or 10 is a timer in minutes set in Terminal",
+    "ui_location": "System Settings → Energy → Put hard disks to sleep when possible (desktop Macs); laptops have no control, only Terminal: pmset disksleep",
     "settings_url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "Value is in minutes. 0 = Never. Primarily affects Macs with spinning hard drives.",
-    "ai_generated": true,
+    "notes": "Measured: the Energy switch writes 10 when on and 0 when off, on a 2020 iMac running macOS 26.7.3 and in a macOS 15.7.3 virtual machine. A MacBook Pro running macOS 27.3 has no such switch in Battery → Options and reads 10, the default, on both power sources. Other values are timers in minutes set with pmset disksleep.",
+    "ai_generated": false,
     "contributed_by_issue": 150,
     "value_map": {
-      "0": "Never"
+      "0": "Off",
+      "10": "On"
     }
   },
   {
@@ -505,13 +507,13 @@
     "source": "pmset",
     "value_type": "int",
     "description": "Minutes of inactivity before hard disks are put to sleep, on battery",
-    "ui_location": "System Settings \u2192 Battery \u2192 Options \u2192 Put hard disks to sleep when possible",
-    "settings_url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
+    "ui_location": "Terminal: pmset -b disksleep. Laptops have no System Settings control for it",
+    "settings_url": null,
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "Value is in minutes. 0 = Never. Primarily affects Macs with spinning hard drives.",
-    "ai_generated": true,
+    "notes": "Measured: the Energy switch writes 10 when on and 0 when off, on a 2020 iMac running macOS 26.7.3 and in a macOS 15.7.3 virtual machine. A MacBook Pro running macOS 27.3 has no such switch in Battery → Options and reads 10, the default, on both power sources. Other values are timers in minutes set with pmset disksleep.",
+    "ai_generated": false,
     "contributed_by_issue": 150,
     "value_map": {
       "0": "Never"
@@ -1065,15 +1067,15 @@
     "key": "AC Power.lowpowermode",
     "source": "pmset",
     "value_type": "int",
-    "description": "Low Power Mode on the power adapter",
-    "ui_location": "System Settings \u2192 Battery \u2192 Low Power Mode",
+    "description": "Low Power Mode when on the power adapter, or on a desktop Mac",
+    "ui_location": "System Settings \u2192 Battery \u2192 Low Power Mode, or Energy \u2192 Low Power Mode on a desktop Mac",
     "settings_url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
     "notes": "0 = Off, 1 = On. Superseded by powermode on macOS versions that offer Energy Mode.",
     "ai_generated": true,
-    "contributed_by_issue": 189,
+    "contributed_by_issue": 450,
     "value_map": {
       "0": "Off",
       "1": "On"
@@ -1314,21 +1316,30 @@
     ]
   },
   {
-    "id": "com.apple.applemultitouchtrackpad.trackpadfourfingerhoriz\u200bswipegesture",
+    "id": "com.apple.applemultitouchtrackpad.trackpadfourfingerhoriz​swipegesture",
     "domain": "com.apple.AppleMultitouchTrackpad",
     "key": "TrackpadFourFingerHorizSwipeGesture",
     "source": "defaults",
     "value_type": "int",
-    "description": "Trackpad: Swipe between full-screen apps with four or more fingers",
-    "ui_location": "Trackpad \u2192 More Gestures \u2192 Swipe between full-screen apps",
-    "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension",
+    "description": "Whether a four-finger horizontal swipe on the trackpad moves between Spaces and full-screen apps",
+    "ui_location": "System Settings → Trackpad → More Gestures → Swipe between spaces",
+    "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension?MoreGestures",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": null,
+    "notes": "Measured on macOS 27.3 by choosing each item in Trackpad → More Gestures → Swipe between spaces (TrackpadThreeFingerHorizSwipeGesture, TrackpadFourFingerHorizSwipeGesture): Off = three-finger key not 2, four-finger 0; Swipe Left or Right with Three Fingers = three-finger 2, four-finger left as it was; Swipe Left or Right with Four Fingers = three-finger not 2, four-finger 2. So a four-finger 2 means On only when the three-finger key isn't also 2. The control is Swipe between full-screen apps on macOS 26.",
     "ai_generated": false,
     "contributed_by_issue": 156,
-    "value_map": null
+    "value_map": {
+      "0": "Off",
+      "2": "On"
+    },
+    "ui_location_overrides": [
+      {
+        "before_macos_major": 27,
+        "ui_location": "System Settings → Trackpad → More Gestures → Swipe between full-screen apps"
+      }
+    ]
   },
   {
     "id": "com.apple.driver.applebluetoothmultitouch.trackpad.trackpadfourfingerhoriz\u200bswipegesture",
@@ -1536,7 +1547,8 @@
     "min_macos": "10.12",
     "notes": "Animation types reduced include zoom effects, parallax, and animated backgrounds.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "windowmanager.GloballyEnabled",
@@ -2270,7 +2282,8 @@
       "1": "Off",
       "False": "On",
       "0": "On"
-    }
+    },
+    "implicit_default": "True"
   },
   {
     "id": "ncprefs.dndDisplayLock",
@@ -2286,7 +2299,8 @@
     "min_macos": "12.0",
     "notes": "Stored as a nested binary plist under dnd_prefs. True = suppress, False = allow.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ncprefs.facetimeCanBreakDND",
@@ -2302,7 +2316,8 @@
     "min_macos": "12.0",
     "notes": "Stored as a nested binary plist under dnd_prefs in ncprefs.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ncprefs.repeatedFacetimeCallsBreaksDND",
@@ -2318,7 +2333,8 @@
     "min_macos": "12.0",
     "notes": "Stored as a nested binary plist under dnd_prefs in ncprefs.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "donotdisturbd.disableCloudSync",
@@ -2372,7 +2388,8 @@
     "min_macos": "10.14",
     "notes": "Stored in /Library/Preferences/com.apple.SoftwareUpdate.plist (system-level, requires admin).",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "True"
   },
   {
     "id": "softwareupdate.CriticalUpdateInstall",
@@ -2388,7 +2405,8 @@
     "min_macos": "10.14",
     "notes": "Includes Rapid Security Responses, XProtect updates, and Malware Removal Tool (MRT) updates. Stored in /Library/Preferences/com.apple.SoftwareUpdate.plist (system-level, requires admin).",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "True"
   },
   {
     "id": "softwareupdate.ConfigDataInstall",
@@ -2404,7 +2422,8 @@
     "min_macos": "10.14",
     "notes": "Stored in /Library/Preferences/com.apple.SoftwareUpdate.plist. Often changes together with CriticalUpdateInstall.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "True"
   },
   {
     "id": "com.apple.SetShotCanary.CanaryTest",
@@ -2428,7 +2447,7 @@
     "key": "AppleInterfaceStyle",
     "source": "defaults",
     "value_type": "string",
-    "description": "Light or Dark Mode",
+    "description": "Light or Dark Mode. With Appearance set to Auto, macOS changes this itself as day turns to night and back",
     "ui_location": "System Settings \u2192 Appearance \u2192 Appearance",
     "settings_url": "x-apple.systempreferences:com.apple.Appearance-Settings.extension?appearance",
     "noise": false,
@@ -2436,7 +2455,7 @@
     "min_macos": "13.0",
     "notes": "Value: 'Dark' = dark mode; key absent or any other value = light mode.",
     "ai_generated": true,
-    "contributed_by_issue": 38,
+    "contributed_by_issue": 458,
     "implicit_default": "",
     "value_map": {
       "": "Light",
@@ -2727,15 +2746,21 @@
     "key": "AppleEnableSwipeNavigateWithScrolls",
     "source": "defaults",
     "value_type": "bool",
-    "description": "Swipe between pages using two fingers on a trackpad",
-    "ui_location": "System Settings \u2192 Trackpad \u2192 More Gestures \u2192 Swipe between pages",
+    "description": "Whether a two-finger scroll on the trackpad moves between pages",
+    "ui_location": "System Settings → Trackpad → More Gestures → Swipe between pages",
     "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension?MoreGestures",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": null,
-    "ai_generated": true,
-    "contributed_by_issue": null
+    "notes": "One of the two keys behind the Swipe between pages pop-up menu; it carries the two-finger choices. The three-finger half is com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture. Measured on macOS 27.3 by choosing each item in Trackpad → More Gestures → Swipe between pages (AppleEnableSwipeNavigateWithScrolls, TrackpadThreeFingerHorizSwipeGesture): Off = 0, 0; Scroll Left or Right with Two Fingers = 1, 0; Swipe with Three Fingers = 0, 1; Swipe with Two or Three Fingers = 1, 1.",
+    "ai_generated": false,
+    "contributed_by_issue": null,
+    "value_map": {
+      "1": "On",
+      "0": "Off",
+      "True": "On",
+      "False": "Off"
+    }
   },
   {
     "id": "globaldomain.AppleScrollAnimationEnabled",
@@ -2961,15 +2986,21 @@
     "key": "TrackpadRightClick",
     "source": "defaults",
     "value_type": "bool",
-    "description": "Enable secondary click by tapping or clicking in the corner of the built-in trackpad",
-    "ui_location": "System Settings \u2192 Trackpad \u2192 Point & Click \u2192 Secondary click",
+    "description": "Secondary click set to Click with Two Fingers. Shows Off when Secondary click is set to a corner of the trackpad or turned off",
+    "ui_location": "System Settings → Trackpad → Point & Click → Secondary click",
     "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension?PointAndClick",
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": null,
-    "ai_generated": true,
-    "contributed_by_issue": null
+    "notes": "Measured on macOS 27.3 by choosing each Secondary click option: two fingers = TrackpadRightClick 1, corner 0; bottom right corner = 0, 2; bottom left corner = 0, 1; Off = 0, 0.",
+    "ai_generated": false,
+    "contributed_by_issue": 438,
+    "value_map": {
+      "True": "On",
+      "False": "Off",
+      "1": "On",
+      "0": "Off"
+    }
   },
   {
     "id": "bttrackpad.TrackpadRightClick",
@@ -3627,7 +3658,8 @@
     "min_macos": "12.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "comfortsounds.timerDuration",
@@ -4069,8 +4101,8 @@
     "key": "EnableTilingByEdgeDrag",
     "source": "defaults",
     "value_type": "bool",
-    "description": "Drag a window to the left, right, or bottom screen edge to tile it",
-    "ui_location": "System Settings \u2192 Desktop & Dock \u2192 Windows \u2192 Drag windows to screen edges to tile",
+    "description": "Drag a window to the left or right screen edge to tile it",
+    "ui_location": "System Settings \u2192 Desktop & Dock \u2192 Windows \u2192 Drag windows to left or right edge of screen to tile",
     "settings_url": "x-apple.systempreferences:com.apple.Desktop-Settings.extension?Windows",
     "noise": false,
     "noise_reason": null,
@@ -4085,15 +4117,15 @@
     "key": "EnableTopTilingByEdgeDrag",
     "source": "defaults",
     "value_type": "bool",
-    "description": "Drag a window to the top edge to tile it",
-    "ui_location": "System Settings \u2192 Desktop & Dock \u2192 Windows \u2192 Drag windows to screen top to tile",
+    "description": "Drag a window to the menu bar to fill the screen",
+    "ui_location": "System Settings \u2192 Desktop & Dock \u2192 Windows \u2192 Drag windows to menu bar to fill screen",
     "settings_url": "x-apple.systempreferences:com.apple.Desktop-Settings.extension?Windows",
     "noise": false,
     "noise_reason": null,
     "min_macos": "15.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": 436
   },
   {
     "id": "windowmanager.EnableTilingOptionAccelerator",
@@ -5285,7 +5317,8 @@
     "value_map": {
       "True": "On",
       "False": "Off"
-    }
+    },
+    "implicit_default": "False"
   },
   {
     "id": "bt-obex-file-handling",
@@ -5295,19 +5328,39 @@
     "value_type": "int",
     "noise": false,
     "ai_generated": false,
-    "description": "Bluetooth Sharing: When Receiving Items",
-    "ui_location": "System Settings \u2192 General \u2192 Sharing \u2192 Bluetooth Sharing",
+    "description": "Bluetooth Sharing: what happens when another device sends this Mac an item. Whether accepted items are saved or opened is a separate setting, OBEXOtherDataDisposition",
+    "ui_location": "System Settings → General → Sharing → Bluetooth Sharing",
     "settings_url": "x-apple.systempreferences:com.apple.Sharing-Settings.extension?Services_BluetoothSharing",
     "value_map": {
-      "0": "Ask What to Do",
-      "1": "Accept Automatically",
-      "2": "Never Accept"
+      "0": "Accept",
+      "1": "Ask What to Do",
+      "2": "Never Allow"
     },
     "icon_bundle_id": null,
     "min_macos": "13.0",
     "noise_reason": null,
-    "notes": "Stored in ByHost Bluetooth plist (UUID normalized to com.apple.Bluetooth). 0/False=Ask, 1/True=Accept, 2=Never.",
-    "contributed_by_issue": null
+    "notes": "Stored in the ByHost Bluetooth plist. Measured on macOS 27.3 by choosing each item in the When receiving items menu: Accept and Save = OBEXFileHandling 0 with OBEXOtherDataDisposition 0; Accept and Open = 0 with 1; Ask What to Do = 1, disposition unchanged; Never Allow = 2, disposition reset to 0.",
+    "contributed_by_issue": 437
+  },
+  {
+    "id": "bt-obex-other-data-disposition",
+    "domain": "com.apple.Bluetooth",
+    "key": "OBEXOtherDataDisposition",
+    "source": "plist",
+    "value_type": "int",
+    "description": "Bluetooth Sharing: whether items this Mac accepts are saved or opened. Applies when When receiving items is set to Accept and Save or Accept and Open",
+    "ui_location": "System Settings → General → Sharing → Bluetooth Sharing",
+    "settings_url": "x-apple.systempreferences:com.apple.Sharing-Settings.extension?Services_BluetoothSharing",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "13.0",
+    "notes": "Stored in the ByHost Bluetooth plist. Measured on macOS 27.3 by choosing each item in the When receiving items menu: Accept and Save = OBEXFileHandling 0 with OBEXOtherDataDisposition 0; Accept and Open = 0 with 1; Ask What to Do = 1, disposition unchanged; Never Allow = 2, disposition reset to 0. Switching to Never Allow from Accept and Open reports a change here too.",
+    "ai_generated": false,
+    "contributed_by_issue": 437,
+    "value_map": {
+      "0": "Save",
+      "1": "Open"
+    }
   },
   {
     "id": "bt-obex-browse-handling",
@@ -5317,19 +5370,19 @@
     "value_type": "int",
     "noise": false,
     "ai_generated": false,
-    "description": "Bluetooth Sharing: When Other Devices Browse",
-    "ui_location": "System Settings \u2192 General \u2192 Sharing \u2192 Bluetooth Sharing",
+    "description": "Bluetooth Sharing: what happens when other devices browse this Mac. Applies only while Bluetooth Sharing is turned on; macOS keeps the value when the service is off",
+    "ui_location": "System Settings → General → Sharing → Bluetooth Sharing",
     "settings_url": "x-apple.systempreferences:com.apple.Sharing-Settings.extension?Services_BluetoothSharing",
     "value_map": {
-      "0": "Always Allow",
+      "0": "Accept and Save",
       "1": "Ask What to Do",
       "2": "Never Allow"
     },
     "icon_bundle_id": null,
     "min_macos": "13.0",
     "noise_reason": null,
-    "notes": "Stored in ByHost Bluetooth plist. 0/False=Always Allow, 1/True=Ask, 2=Never Allow. Value map may need verification.",
-    "contributed_by_issue": null
+    "notes": "Stored in the ByHost Bluetooth plist. Measured on macOS 27.3 by choosing each item in the When other devices browse menu: Accept and Save = 0, Ask What to Do = 1, Never Allow = 2. The value stayed at 1 while Bluetooth Sharing was off.",
+    "contributed_by_issue": 437
   },
   {
     "id": "bt-obex-pim-save-location",
@@ -5363,7 +5416,8 @@
     "min_macos": "13.0",
     "notes": "1=ON, 0=OFF.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "1"
   },
   {
     "id": "bluetooth.gcAutoSwitch",
@@ -5548,7 +5602,8 @@
     "notes": null,
     "ai_generated": true,
     "contributed_by_issue": null,
-    "icon_bundle_id": "com.apple.Passwords"
+    "icon_bundle_id": "com.apple.Passwords",
+    "implicit_default": "False"
   },
   {
     "id": "mail.AlertForNonmatchingDomains",
@@ -5829,7 +5884,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.reduceTransparency",
@@ -5845,7 +5901,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.increaseContrast",
@@ -5861,7 +5918,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.DarkenSystemColors",
@@ -5957,7 +6015,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.PhotosensitiveMitigation",
@@ -5973,7 +6032,8 @@
     "min_macos": "14.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "globaldomain.ReduceMotionAutoplayAnimated",
@@ -6005,7 +6065,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "globaldomain.UIPreferredContentSizeCategoryName",
@@ -6051,7 +6112,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.mouseDriverCursorSize",
@@ -6067,7 +6129,8 @@
     "min_macos": "13.0",
     "notes": "1.0 = normal. Higher values = larger pointer.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "1"
   },
   {
     "id": "universalaccess.cursorIsCustomized",
@@ -6083,7 +6146,8 @@
     "min_macos": "14.0",
     "notes": "True when the pointer's fill and outline colors differ from the default black/white.",
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "globaldomain.CGDisableCursorLocationMagnification",
@@ -6115,7 +6179,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.hoverTextIsAlwaysOn",
@@ -6163,7 +6228,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.useStickyKeysShortcutKeys",
@@ -6195,7 +6261,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.slowKeyDelay",
@@ -6249,7 +6316,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "accessibility.SpeakThisEnabled",
@@ -6293,7 +6361,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.liveSpeechEnabled",
@@ -6315,7 +6384,8 @@
     "min_macos": "14.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.typingEchoEnabled",
@@ -6324,15 +6394,15 @@
     "source": "defaults",
     "value_type": "bool",
     "description": "Spoken Content echoes each word or character aloud while typing",
-    "ui_location": "System Settings → Accessibility → Read & Speak → Speak typing feedback",
+    "ui_location": "System Settings \u2192 Accessibility \u2192 Read & Speak \u2192 Speak typing feedback",
     "ui_location_overrides": [
       {
         "before_macos_major": 27,
-        "ui_location": "System Settings → Accessibility → Read & Speak → Speak while typing"
+        "ui_location": "System Settings \u2192 Accessibility \u2192 Read & Speak \u2192 Speak while typing"
       },
       {
         "before_macos_major": 26,
-        "ui_location": "System Settings → Accessibility → Spoken Content → Speak while typing"
+        "ui_location": "System Settings \u2192 Accessibility \u2192 Spoken Content \u2192 Speak while typing"
       }
     ],
     "settings_url": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension",
@@ -6341,7 +6411,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": 358
+    "contributed_by_issue": 358,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.typingEchoOptions",
@@ -6401,7 +6472,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.systemTranscriptionEnabled",
@@ -6417,7 +6489,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.FaceTimeCaptions",
@@ -6449,7 +6522,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.closeViewScrollWheelToggle",
@@ -6465,7 +6539,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "universalaccess.closeViewScrollWheelModifiersInt",
@@ -6572,7 +6647,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "mediaaccessibility.colorFilters",
@@ -8146,7 +8222,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-closeViewPressOnReleaseOff",
@@ -8338,7 +8415,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-whiteOnBlack",
@@ -8354,7 +8432,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "CoreGraphics-DisplayInvertedPolarity",
@@ -8386,7 +8465,8 @@
     "min_macos": "13.0",
     "notes": "Legacy key for the greyscale color filter; may appear in snapshots from older macOS versions.",
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-contrastLevel",
@@ -8402,7 +8482,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "0"
   },
   {
     "id": "ua-showToolbarButtonShapes",
@@ -8418,7 +8499,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-hoverTypingEnabled",
@@ -8434,7 +8516,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-hoverColorEnabled",
@@ -8619,7 +8702,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-AssistiveTouchScannerEnabled",
@@ -8635,7 +8719,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua-switchHoverTextToolbarEnabled",
@@ -8872,7 +8957,8 @@
       "off": "Off",
       "phrase:0": "\u201cHey Siri\u201d",
       "phrase:1": "\u201cSiri\u201d or \u201cHey Siri\u201d"
-    }
+    },
+    "implicit_default": "False"
   },
   {
     "id": "Siri-atypicalSpeech",
@@ -10071,7 +10157,8 @@
     "min_macos": "10.14",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": 28
+    "contributed_by_issue": 28,
+    "implicit_default": "True"
   },
   {
     "id": "siri.KeyboardShortcutSAE.enabled",
@@ -11033,7 +11120,8 @@
     "notes": null,
     "ai_generated": false,
     "contributed_by_issue": 10,
-    "icon_bundle_id": "com.apple.Notifications-Settings.extension"
+    "icon_bundle_id": "com.apple.Notifications-Settings.extension",
+    "implicit_default": "False"
   },
   {
     "id": "terminal-window-settings",
@@ -12203,17 +12291,17 @@
     "noise": false,
     "noise_reason": null,
     "min_macos": null,
-    "notes": null,
+    "notes": "1 = Sunday through 7 = Saturday, as NSCalendar numbers weekdays.",
     "ai_generated": true,
-    "contributed_by_issue": null,
+    "contributed_by_issue": 447,
     "value_map": {
-      "0": "Sunday",
-      "1": "Monday",
-      "2": "Tuesday",
-      "3": "Wednesday",
-      "4": "Thursday",
-      "5": "Friday",
-      "6": "Saturday"
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
     },
     "icon_bundle_id": "com.apple.iCal"
   },
@@ -12938,14 +13026,15 @@
     "source": "defaults",
     "value_type": "bool",
     "description": "Play sounds for notifications forwarded from iPhone",
-    "ui_location": "System Settings \u2192 Notifications \u2192 Allow notifications from iPhone",
+    "ui_location": "System Settings \u2192 Notifications \u2192 Notifications from iPhone \u2192 Play sounds for notifications from iPhone",
     "settings_url": "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
     "noise": false,
     "noise_reason": null,
     "min_macos": null,
     "notes": null,
     "ai_generated": true,
-    "contributed_by_issue": null
+    "contributed_by_issue": 461,
+    "implicit_default": "True"
   },
   {
     "id": "ncprefs-app-prefs",
@@ -14834,7 +14923,7 @@
   {
     "id": "passwords-show-menu-bar",
     "domain": "com.apple.Passwords",
-    "key": "showMenuBarExtra",
+    "key": "EnableMenuBarExtra",
     "key_prefix": null,
     "source": "defaults",
     "value_type": "bool",
@@ -14844,9 +14933,9 @@
     "noise": false,
     "noise_reason": null,
     "min_macos": null,
-    "notes": null,
+    "notes": "showMenuBarExtra, the key this entry used to name, does not follow the switch.",
     "ai_generated": true,
-    "contributed_by_issue": null,
+    "contributed_by_issue": 451,
     "icon_bundle_id": "com.apple.Passwords"
   },
   {
@@ -18804,7 +18893,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "True"
   },
   {
     "id": "bluetooth.autoSeekPointing",
@@ -18820,7 +18910,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "True"
   },
   {
     "id": "speech.selectedVoiceName",
@@ -18884,7 +18975,8 @@
     "min_macos": "13.0",
     "notes": "In macOS 15 Sequoia, this option appears under Store Restrictions. Earlier versions used Content Restrictions.",
     "ai_generated": false,
-    "contributed_by_issue": 47
+    "contributed_by_issue": 47,
+    "implicit_default": "True"
   },
   {
     "id": "bluetooth.domainNoise",
@@ -19308,7 +19400,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "hitoolbox.keyboardLayout",
@@ -19545,16 +19638,18 @@
     "key": "AC Power.Standby Delay",
     "source": "pmset",
     "value_type": "int",
-    "description": "Delay in seconds before entering standby sleep mode on AC power",
+    "description": "How long a Mac on the power adapter waits before entering standby, a deeper sleep. Not in System Settings; macOS sets it, and pmset changes it",
     "ui_location": null,
-    "settings_url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
+    "settings_url": null,
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null,
+    "contributed_by_issue": 448,
     "value_map": {
+      "0": "Off",
+      "False": "Off",
       "3600": "1 hour",
       "7200": "2 hours",
       "10800": "3 hours",
@@ -19701,7 +19796,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua.differentiateWithoutColor",
@@ -19717,7 +19813,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua.dwellEnabled",
@@ -19733,7 +19830,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua.headMouseEnabled",
@@ -19749,7 +19847,8 @@
     "min_macos": "14.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua.speakItemUnderMouseMode",
@@ -19781,7 +19880,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "True"
   },
   {
     "id": "ua.virtualKeyboard",
@@ -19797,7 +19897,8 @@
     "min_macos": "13.0",
     "notes": null,
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": null,
+    "implicit_default": "False"
   },
   {
     "id": "ua.userSwitchesNoise",
@@ -20338,13 +20439,13 @@
   {
     "domain": "com.apple.AppleMultitouchTrackpad",
     "key": "TrackpadThreeFingerHorizSwipeGesture",
-    "description": "Trackpad: Swipe between full-screen apps with three fingers",
-    "ui_location": "Trackpad \u2192 More Gestures \u2192 Swipe between full-screen apps",
-    "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension",
+    "description": "What a three-finger horizontal swipe on the trackpad does",
+    "ui_location": "System Settings → Trackpad → More Gestures",
+    "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension?MoreGestures",
     "value_map": {
       "0": "Off",
       "1": "Swipe between pages",
-      "2": "Swipe between full-screen apps",
+      "2": "Swipe between spaces (full-screen apps before macOS 27)",
       "True": "On",
       "False": "Off"
     },
@@ -20354,7 +20455,8 @@
     "id": "com.apple.applemultitouchtrackpad.trackpadthreefingerhorizswipegesture",
     "source": "defaults",
     "value_type": "string",
-    "ai_generated": false
+    "ai_generated": false,
+    "notes": "Written by both Swipe between pages (1 for its three-finger choices) and Swipe between full-screen apps (2 when that uses three fingers). The two-finger half of Swipe between pages is NSGlobalDomain AppleEnableSwipeNavigateWithScrolls. Measured on macOS 27.3 by choosing each item in Trackpad → More Gestures → Swipe between pages (AppleEnableSwipeNavigateWithScrolls, TrackpadThreeFingerHorizSwipeGesture): Off = 0, 0; Scroll Left or Right with Two Fingers = 1, 0; Swipe with Three Fingers = 0, 1; Swipe with Two or Three Fingers = 1, 1. Measured on macOS 27.3 by choosing each item in Trackpad → More Gestures → Swipe between spaces (TrackpadThreeFingerHorizSwipeGesture, TrackpadFourFingerHorizSwipeGesture): Off = three-finger key not 2, four-finger 0; Swipe Left or Right with Three Fingers = three-finger 2, four-finger left as it was; Swipe Left or Right with Four Fingers = three-finger not 2, four-finger 2. So a four-finger 2 means On only when the three-finger key isn't also 2. The control is Swipe between full-screen apps on macOS 26."
   },
   {
     "domain": "com.apple.AppleMultitouchTrackpad",
@@ -20697,7 +20799,8 @@
     "id": "com.apple.speechrecognitioncore.allowaudioducking",
     "source": "defaults",
     "value_type": "string",
-    "ai_generated": false
+    "ai_generated": false,
+    "implicit_default": "False"
   },
   {
     "domain": "com.apple.ScreenSharingSharedDefaults",
@@ -21033,17 +21136,23 @@
   {
     "domain": "com.apple.filevault",
     "key": "recoveryKeyInvalid",
-    "description": "FileVault: Recovery key is no longer valid",
-    "ui_location": "Privacy & Security \u2192 FileVault",
+    "description": "Whether macOS considers the FileVault recovery key no longer valid. macOS sets this flag itself, so it can change without anyone touching a setting",
+    "ui_location": "System Settings → Privacy & Security → FileVault",
     "settings_url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension",
-    "value_map": null,
+    "value_map": {
+      "True": "Invalid",
+      "False": "Valid",
+      "1": "Invalid",
+      "0": "Valid"
+    },
     "noise": false,
     "noise_reason": null,
-    "contributed_by_issue": 15,
+    "contributed_by_issue": 495,
     "id": "com.apple.filevault.recoverykeyinvalid",
     "source": "defaults",
-    "value_type": "string",
-    "ai_generated": false
+    "value_type": "int",
+    "ai_generated": false,
+    "notes": "Stored in the user's ByHost com.apple.filevault plist as an integer. Measured on macOS 27.3 with FileVault on and a working personal recovery key: recoveryKeyInvalid = 0, and the same file's lastAnalyticsEvent recorded personalRecoveryKeyValid = 1. So 0 means the key is valid."
   },
   {
     "domain": "com.apple.filevault",
@@ -26939,11 +27048,22 @@
     "key_prefix": "kTCCServiceAccessibility/",
     "source": "tcc",
     "value_type": "int",
-    "description": "Accessibility access for {subject}",
-    "ui_location": "System Settings \u2192 Privacy & Security \u2192 Accessibility",
+    "description": "Permission for {subject} to control your Mac and other apps",
+    "ui_location": "System Settings \u2192 Privacy & Security \u2192 System & App Protection Override, or Accessibility for assistive apps",
+    "ui_location_overrides": [
+      {
+        "before_macos_major": 27,
+        "ui_location": "System Settings \u2192 Privacy & Security \u2192 Accessibility"
+      },
+      {
+        "before_macos_major": 28,
+        "before_macos": "27.3",
+        "ui_location": "System Settings \u2192 Privacy & Security \u2192 Device Control and Data Access"
+      }
+    ],
     "settings_url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
     "value_map": {
-      "0": "Denied",
+      "0": "Off",
       "1": "Unknown",
       "2": "Allowed",
       "3": "Limited"
@@ -26951,9 +27071,9 @@
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "per-user grant. The key is the requesting app's bundle ID or executable path. Requires Full Disk Access for SetShot to read.",
+    "notes": "per-user grant. The key is the requesting app's bundle ID or executable path. Requires Full Disk Access for SetShot to read. The pane is Accessibility before macOS 27, Device Control and Data Access in 27.0 to 27.2, and from 27.3 split into System & App Protection Override and Accessibility (assistive apps with an entitlement). Removing an app from System & App Protection Override on 27.3 removed its kTCCServiceAccessibility row. Whether the 27.3 Accessibility pane uses the same service is not yet measured; if it does, SetShot cannot tell the two panes apart.",
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": 457
   },
   {
     "id": "tcc.user.PostEvent",
@@ -27055,7 +27175,7 @@
     "source": "tcc",
     "value_type": "int",
     "description": "Files and Folders \u2014 Desktop access for {subject}",
-    "ui_location": "System Settings \u2192 Privacy & Security \u2192 Files and Folders \u2014 Desktop",
+    "ui_location": "System Settings \u2192 Privacy & Security \u2192 Files & Folders \u2192 the app \u2192 Desktop",
     "settings_url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_FilesAndFolders",
     "value_map": {
       "0": "Denied",
@@ -27068,7 +27188,7 @@
     "min_macos": "13.0",
     "notes": "per-user grant. The key is the requesting app's bundle ID or executable path. Requires Full Disk Access for SetShot to read.",
     "ai_generated": false,
-    "contributed_by_issue": null
+    "contributed_by_issue": 446
   },
   {
     "id": "tcc.user.SystemPolicyDocumentsFolder",
@@ -27491,11 +27611,22 @@
     "key_prefix": "kTCCServiceAccessibility/",
     "source": "tcc",
     "value_type": "int",
-    "description": "Accessibility access for {subject}",
-    "ui_location": "System Settings \u2192 Privacy & Security \u2192 Accessibility",
+    "description": "Permission for {subject} to control your Mac and other apps",
+    "ui_location": "System Settings \u2192 Privacy & Security \u2192 System & App Protection Override, or Accessibility for assistive apps",
+    "ui_location_overrides": [
+      {
+        "before_macos_major": 27,
+        "ui_location": "System Settings \u2192 Privacy & Security \u2192 Accessibility"
+      },
+      {
+        "before_macos_major": 28,
+        "before_macos": "27.3",
+        "ui_location": "System Settings \u2192 Privacy & Security \u2192 Device Control and Data Access"
+      }
+    ],
     "settings_url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
     "value_map": {
-      "0": "Denied",
+      "0": "Off",
       "1": "Unknown",
       "2": "Allowed",
       "3": "Limited"
@@ -27503,7 +27634,29 @@
     "noise": false,
     "noise_reason": null,
     "min_macos": "13.0",
-    "notes": "system-wide grant. The key is the requesting app's bundle ID or executable path. Requires Full Disk Access for SetShot to read.",
+    "notes": "system-wide grant. The key is the requesting app's bundle ID or executable path. Requires Full Disk Access for SetShot to read. The pane is Accessibility before macOS 27, Device Control and Data Access in 27.0 to 27.2, and from 27.3 split into System & App Protection Override and Accessibility (assistive apps with an entitlement). Removing an app from System & App Protection Override on 27.3 removed its kTCCServiceAccessibility row. Whether the 27.3 Accessibility pane uses the same service is not yet measured; if it does, SetShot cannot tell the two panes apart.",
+    "ai_generated": false,
+    "contributed_by_issue": 457
+  },
+  {
+    "id": "tcc.system.AccessibilityPerTarget",
+    "domain": "TCC-system",
+    "key": "",
+    "key_prefix": "kTCCServiceAccessibilityPerTarget/",
+    "source": "tcc",
+    "value_type": "int",
+    "description": "Permission for {subject} to control {target}",
+    "ui_location": "System Settings \u2192 Privacy & Security \u2192 System & App Protection Override",
+    "settings_url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
+    "value_map": {
+      "2": "At Any Time",
+      "3": "Only chosen apps",
+      "7": "Ask First"
+    },
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "27.3",
+    "notes": "Measured on macOS 27.3 by limiting Automator to Preview (Ask First = 7) and Disk Utility (At Any Time = 2). One row per controlled app, read from fine_grained_table_kTCCServiceAccessibilityPerTarget. App versions before 1.1 record only the access row, whose value is 3 and which names no controlled app. Requires Full Disk Access for SetShot to read.",
     "ai_generated": false,
     "contributed_by_issue": null
   },
@@ -30996,6 +31149,96 @@
     "value_map": null
   },
   {
+    "id": "universalaccess-displayinusestate",
+    "domain": "com.apple.universalaccess",
+    "key": "",
+    "key_prefix": "DisplayInUseState",
+    "source": "plist",
+    "value_type": "any",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Runtime record of which processes are using the display, with their process IDs, audit tokens, times added and targets. First written by the macOS 27.3 beta (26C5047e) and rewritten constantly, so it added about 600 unrecognized changes to one comparison and about 1,000 to the next.",
+    "min_macos": "27.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": null,
+    "value_map": null
+  },
+  {
+    "id": "audioaccessory-incoming-paired",
+    "domain": "com.apple.AudioAccessory",
+    "key": "",
+    "key_prefix": "IncomingPairedDevices",
+    "source": "plist",
+    "value_type": "any",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Bluetooth addresses of audio accessories, such as AirPods, synced to this Mac from the owner's other Apple devices through iCloud. First written by the macOS 27.3 beta (26C5047e), all at once. Like the Bluetooth paired-device list, it changes with pairings and isn't a setting.",
+    "min_macos": "27.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": null,
+    "value_map": null
+  },
+  {
+    "id": "screentime-signedout-legacy-migration",
+    "domain": "com.apple.ScreenTimeSettingsAgent",
+    "key": "CheckedIfSignedOutLegacyMigrationNeeded",
+    "key_prefix": null,
+    "source": "plist",
+    "value_type": "any",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "A one-time flag recording that Screen Time checked whether a signed-out legacy migration was needed. First written by the macOS 27.3 beta (26C5047e).",
+    "min_macos": "27.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": null,
+    "value_map": null
+  },
+  {
+    "id": "appleaccountd-push-environment",
+    "domain": "com.apple.appleaccountd",
+    "key": "PushHelperServiceAPSEnvironment",
+    "key_prefix": null,
+    "source": "plist",
+    "value_type": "any",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Which Apple Push Notification service environment the account daemon connects to, normally production. Daemon configuration, not a setting. First written by the macOS 27.3 beta (26C5047e).",
+    "min_macos": "27.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": null,
+    "value_map": null
+  },
+  {
+    "id": "genpartner-ischina",
+    "domain": "com.apple.generativepartnerservicesettings",
+    "key": "isChina",
+    "key_prefix": null,
+    "source": "plist",
+    "value_type": "any",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "A region flag that decides which AI extensions are offered. It reflects where the Mac or account is, not a choice in System Settings. First written by the macOS 27.3 beta (26C5047e).",
+    "min_macos": "27.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": null,
+    "value_map": null
+  },
+  {
     "id": "mobilephone-uikit-state",
     "domain": "com.apple.mobilephone",
     "key": "",
@@ -33532,5 +33775,728 @@
     "notes": "From `socketfilterfw --listapps`. The key is the bundle identifier of the innermost bundle holding the executable, or the executable's path for a tool outside any bundle or a second entry for the same identifier. An app added to the list appears with no earlier value, one removed with no later value. Replaces alf.applications, whose plist recent macOS no longer keeps.",
     "ai_generated": false,
     "contributed_by_issue": 445
+  },
+  {
+    "id": "musicapps-installerhelper",
+    "domain": "com.apple.musicapps.InstallerHelperTool",
+    "key": "",
+    "key_prefix": "",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Sound library installer's record of where its content is stored",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 452
+  },
+  {
+    "id": "tvremoted-all",
+    "domain": "com.apple.tvremoted",
+    "key": "",
+    "key_prefix": "",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Apple TV Remote daemon's per-device bookkeeping, keyed by the Apple TV's name",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 440
+  },
+  {
+    "id": "screencapture-visual-intelligence-hint-count",
+    "domain": "com.apple.screencapture",
+    "key": "visual-intelligence-hint-count",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Counts how often the Visual Intelligence hint has been shown",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 434
+  },
+  {
+    "id": "globaldomain.NSGlassEverEditedInBuddy",
+    "domain": "NSGlobalDomain",
+    "key": "NSGlassEverEditedInBuddy",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Records that the Liquid Glass choice was made in Setup Assistant",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 439
+  },
+  {
+    "id": "globaldomain.NSGlassBuddyTintAmount",
+    "domain": "NSGlobalDomain",
+    "key": "NSGlassBuddyTintAmount",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Setup Assistant's copy of the Liquid Glass choice; the setting itself is NSGlassTintAmount",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 439
+  },
+  {
+    "id": "passwords-showMenuBarExtra-legacy",
+    "domain": "com.apple.Passwords",
+    "key": "showMenuBarExtra",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Not what the Show Passwords in Menu Bar switch reads; that is EnableMenuBarExtra",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 451
+  },
+  {
+    "id": "finder-recents-group-by",
+    "domain": "com.apple.finder",
+    "key": "RecentsArrangeGroupViewBy",
+    "key_prefix": null,
+    "source": "plist",
+    "value_type": "string",
+    "description": "How Finder groups items in Recents",
+    "ui_location": "Finder \u2192 Recents \u2192 View \u2192 Group By",
+    "settings_url": null,
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": "Stores the menu item name, such as Date Last Opened. Absent means Finder's default for Recents.",
+    "ai_generated": false,
+    "contributed_by_issue": 439,
+    "icon_bundle_id": "com.apple.finder"
+  },
+  {
+    "id": "dock-showMissionControlGestureEnabled",
+    "domain": "com.apple.dock",
+    "key": "showMissionControlGestureEnabled",
+    "key_prefix": null,
+    "source": "plist",
+    "value_type": "bool",
+    "description": "Trackpad gesture for Mission Control",
+    "ui_location": "System Settings \u2192 Trackpad \u2192 More Gestures \u2192 Mission Control",
+    "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": "The Dock's copy of the Mission Control gesture switch. Absent means on.",
+    "ai_generated": false,
+    "contributed_by_issue": 439,
+    "implicit_default": "True"
+  },
+  {
+    "id": "gamecontroller-all",
+    "domain": "com.apple.GameController",
+    "key": "",
+    "key_prefix": "",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Game controller profiles and paired-controller records, rewritten by the system with dates and per-button entries SetShot can't map to controls",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 484
+  },
+  {
+    "id": "audioaccessory-sleep-detection",
+    "domain": "com.apple.AudioAccessory",
+    "key": "",
+    "key_prefix": "SleepDetect",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "AirPods sleep detection timestamps and confidence levels",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 485
+  },
+  {
+    "id": "notificationcenterui.dndStart",
+    "domain": "com.apple.notificationcenterui",
+    "key": "dndStart",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Legacy Do Not Disturb schedule written by the system; Focus schedules are stored elsewhere",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 483
+  },
+  {
+    "id": "notificationcenterui.dndEnd",
+    "domain": "com.apple.notificationcenterui",
+    "key": "dndEnd",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Legacy Do Not Disturb schedule written by the system; Focus schedules are stored elsewhere",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 482
+  },
+  {
+    "id": "eapolclient-configuration-all",
+    "domain": "com.apple.network.eapolclient.configuration",
+    "key": "",
+    "key_prefix": "",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "802.1X network authentication profiles, written by a configuration profile or when joining an enterprise network",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 479
+  },
+  {
+    "id": "tokenlogin-all",
+    "domain": "com.apple.security.tokenlogin",
+    "key": "",
+    "key_prefix": "",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Smart card pairing records for unlocking the login keychain, keyed by the card's hash",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 478
+  },
+  {
+    "id": "fm-license-accepted",
+    "domain": "com.apple.fm",
+    "key": "",
+    "key_prefix": "FMLicenseAgreementAccepted",
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Record of accepting the Apple foundation models license",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 467
+  },
+  {
+    "id": "sfsymbols-lastseenwhatsnew",
+    "domain": "com.apple.SFSymbols",
+    "key": "lastSeenWhatsNewVersion",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Which What's New screen SF Symbols last showed",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 464
+  },
+  {
+    "id": "icloudwebd-activedsid",
+    "domain": "com.apple.icloudwebd",
+    "key": "icloudwebd.activeDsid",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "The signed-in Apple Account's internal ID",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 460
+  },
+  {
+    "id": "mobilephone-facetime-window",
+    "domain": "com.apple.mobilephone",
+    "key": "FaceTimeVideoWindowPreference",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "FaceTime video window position and size",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 487
+  },
+  {
+    "id": "PowerManagement-UPS-SystemSleepTimer",
+    "domain": "com.apple.PowerManagement",
+    "key": "UPS Power.System Sleep Timer",
+    "key_prefix": null,
+    "source": "pmset",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "UPS power profile, which System Settings doesn't show; the matching AC Power keys are also noise",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 473
+  },
+  {
+    "id": "PowerManagement-UPS-DisplaySleepTimer",
+    "domain": "com.apple.PowerManagement",
+    "key": "UPS Power.Display Sleep Timer",
+    "key_prefix": null,
+    "source": "pmset",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "UPS power profile, which System Settings doesn't show; the matching AC Power keys are also noise",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 472
+  },
+  {
+    "id": "PowerManagement-UPS-DiskSleepTimer",
+    "domain": "com.apple.PowerManagement",
+    "key": "UPS Power.Disk Sleep Timer",
+    "key_prefix": null,
+    "source": "pmset",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "UPS power profile, which System Settings doesn't show; the matching AC Power keys are also noise",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 471
+  },
+  {
+    "id": "PowerManagement-UPS-DarkWakeBackgroundTasks",
+    "domain": "com.apple.PowerManagement",
+    "key": "UPS Power.DarkWakeBackgroundTasks",
+    "key_prefix": null,
+    "source": "pmset",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "UPS power profile, which System Settings doesn't show; the matching AC Power keys are also noise",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 470
+  },
+  {
+    "id": "tcc.system.EndpointSecurityClient",
+    "domain": "TCC-system",
+    "key": "",
+    "key_prefix": "kTCCServiceEndpointSecurityClient/",
+    "source": "tcc",
+    "value_type": "int",
+    "description": "Full Disk Access for the security extension {subject}",
+    "ui_location": "System Settings \u2192 Privacy & Security \u2192 Full Disk Access",
+    "settings_url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "13.0",
+    "notes": "system-wide grant for an Endpoint Security client, such as Little Snitch's network filter. Listed under Full Disk Access. Requires Full Disk Access for SetShot to read.",
+    "ai_generated": false,
+    "contributed_by_issue": 481,
+    "value_map": {
+      "0": "Denied",
+      "1": "Unknown",
+      "2": "Allowed",
+      "3": "Limited"
+    }
+  },
+  {
+    "id": "multitouch.Dragging",
+    "domain": "com.apple.AppleMultitouchTrackpad",
+    "key": "Dragging",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "bool",
+    "description": "Use the trackpad for dragging",
+    "ui_location": "System Settings \u2192 Accessibility \u2192 Pointer Control \u2192 Trackpad Options \u2192 Use trackpad for dragging",
+    "settings_url": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 477
+  },
+  {
+    "id": "multitouch.DragLock",
+    "domain": "com.apple.AppleMultitouchTrackpad",
+    "key": "DragLock",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "bool",
+    "description": "Trackpad dragging style is With Drag Lock",
+    "ui_location": "System Settings \u2192 Accessibility \u2192 Pointer Control \u2192 Trackpad Options \u2192 Dragging style",
+    "settings_url": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 476
+  },
+  {
+    "id": "globaldomain-web-spell-correct",
+    "domain": "NSGlobalDomain",
+    "key": "WebAutomaticSpellingCorrectionEnabled",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "bool",
+    "description": "Correct spelling automatically in web pages and web views",
+    "ui_location": "System Settings \u2192 Keyboard \u2192 Text Input",
+    "settings_url": "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": "Written beside NSAutomaticSpellingCorrectionEnabled.",
+    "ai_generated": false,
+    "contributed_by_issue": 475
+  },
+  {
+    "id": "globaldomain-inline-predictive",
+    "domain": "NSGlobalDomain",
+    "key": "NSAutomaticTextCompletionEnabled",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "bool",
+    "description": "Show inline predictive text",
+    "ui_location": "System Settings \u2192 Keyboard \u2192 Text Input \u2192 Edit \u2192 Show inline predictive text",
+    "settings_url": "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 474,
+    "implicit_default": "True"
+  },
+  {
+    "id": "globaldomain-statusitem-spacing",
+    "domain": "NSGlobalDomain",
+    "key": "NSStatusItemSpacing",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "int",
+    "description": "Space between menu bar items, in points. Not in System Settings; set in Terminal or by a menu bar utility",
+    "ui_location": null,
+    "settings_url": null,
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": "Absent means macOS's default spacing.",
+    "ai_generated": false,
+    "contributed_by_issue": 465
+  },
+  {
+    "id": "globaldomain-statusitem-padding",
+    "domain": "NSGlobalDomain",
+    "key": "NSStatusItemSelectionPadding",
+    "key_prefix": null,
+    "source": "defaults",
+    "value_type": "int",
+    "description": "Padding around a menu bar item when it's highlighted, in points. Not in System Settings; set in Terminal or by a menu bar utility",
+    "ui_location": null,
+    "settings_url": null,
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 465
+  },
+  {
+    "id": "finder-sidebar-zone-order",
+    "domain": "com.apple.finder",
+    "key": "",
+    "key_prefix": "SidebarZoneOrder1",
+    "source": "defaults",
+    "value_type": "string",
+    "description": "Order of the sections in the Finder sidebar",
+    "ui_location": null,
+    "settings_url": null,
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": null,
+    "notes": "Each item is a section identifier, such as favorites, icloud_drive, devices or tags.",
+    "ai_generated": false,
+    "contributed_by_issue": 462,
+    "icon_bundle_id": "com.apple.finder"
+  },
+  {
+    "id": "timemachine.tmutil-message",
+    "domain": "timemachine",
+    "key": "destination[0].tmutil",
+    "key_prefix": null,
+    "source": "tmutil",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "tmutil's No destinations configured message, which snapshots taken by SetShot 1.0.1 and earlier, and the baselines, recorded as if it were a destination field",
+    "min_macos": null,
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 466
+  },
+  {
+    "id": "AuthKitUI.AKAuthorizationRemoteViewService.IIO_LaunchInfo",
+    "domain": "com.apple.AuthKitUI.AKAuthorizationRemoteViewService",
+    "key": "IIO_LaunchInfo",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "ImageIO launch bookkeeping written per process by any app that decodes an image; a counter, not a setting.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 501,
+    "value_map": null
+  },
+  {
+    "id": "PowerManagement.AC-AutomaticRestartOnPowerConnect",
+    "domain": "com.apple.PowerManagement",
+    "key": "AC Power.Automatic Restart On Power Connect",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Duplicate of pmset :: AC Power.autorestartatconnect, which reports the same setting for the same power profile. pmset reports an effective value whether or not this plist key has ever been written, so it is the source of record and this key is suppressed to avoid reporting one change twice.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 498,
+    "value_map": null
+  },
+  {
+    "id": "messages.backOffStartDate",
+    "domain": "com.apple.messages",
+    "key": "backOffStartDate",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Retry backoff timestamp Messages keeps for its own syncing; changes on its own schedule, not a setting.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 490,
+    "value_map": null
+  },
+  {
+    "id": "messages.backOffTime",
+    "domain": "com.apple.messages",
+    "key": "backOffTime",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Retry backoff interval in seconds Messages keeps for its own syncing; changes on its own schedule, not a setting.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 490,
+    "value_map": null
+  },
+  {
+    "id": "GamePolicyAgent.gameMetadataHintsCache",
+    "domain": "com.apple.GamePolicyAgent",
+    "key": "",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "Cache of recently launched apps that Game Mode checks for game metadata, with last-access dates; reorders as apps are opened.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 494,
+    "value_map": null,
+    "key_prefix": "gameMetadataHintsCache["
+  },
+  {
+    "id": "configurationprofiles.LastDailyReportAttemptDate",
+    "domain": "com.apple.configurationprofiles.user",
+    "key": "LastDailyReportAttemptDate",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "When the daily configuration-profile report was last attempted; updates on its own schedule.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 494,
+    "value_map": null
+  },
+  {
+    "id": "wallpaper.unlabelledIndex",
+    "domain": "Index",
+    "key": "",
+    "source": "plist",
+    "value_type": "string",
+    "description": null,
+    "ui_location": null,
+    "settings_url": null,
+    "noise": true,
+    "noise_reason": "The wallpaper store (~/Library/Application Support/com.apple.wallpaper/Store/Index.plist) reported under its file name instead of as “wallpaper”. Seen from macOS 15 Macs; the lines are the LastUse/LastSet times, Provider, Shuffle and Type bookkeeping that the wallpaper domain already filters.",
+    "min_macos": "13.0",
+    "notes": null,
+    "ai_generated": false,
+    "contributed_by_issue": 503,
+    "value_map": null,
+    "key_prefix": ""
+  },
+  {
+    "id": "pmset.ACPower.AutorestartAtConnect",
+    "domain": "pmset",
+    "key": "AC Power.autorestartatconnect",
+    "source": "pmset",
+    "value_type": "int",
+    "description": "Start up automatically when the power adapter is connected, on the power adapter",
+    "ui_location": null,
+    "settings_url": null,
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "13.0",
+    "notes": "0 = Off, 1 = On. man pmset lists it as \"automatic restart on power connect\", next to autorestart. pmset rejects it on Apple silicon laptops, which have neither this key nor the matching PowerManagement plist key, so it is probably for desktop Macs. No System Settings control has been found.",
+    "ai_generated": false,
+    "contributed_by_issue": 499,
+    "value_map": {
+      "0": "Off",
+      "1": "On"
+    }
+  },
+  {
+    "id": "spotlight.DisabledBundlesFromSiriTCC",
+    "domain": "com.apple.Spotlight",
+    "key": "",
+    "source": "plist",
+    "value_type": "string",
+    "description": "An app added to Siri's Excluded Apps, so Siri and Apple Intelligence don't learn from it, listed by bundle identifier",
+    "ui_location": "System Settings → Siri → Excluded Apps",
+    "settings_url": "x-apple.systempreferences:com.apple.Siri-Settings.extension",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "13.0",
+    "notes": "One array element per excluded app. Measured on macOS 27.3: adding Notes on the Excluded Apps screen created DisabledBundlesFromSiriTCC = (\"com.apple.Notes\"). On macOS 26 the same per-app choice is in a dialog opened by the Siri Suggestions & Privacy button in Apple Intelligence & Siri.",
+    "ai_generated": false,
+    "contributed_by_issue": 496,
+    "value_map": null,
+    "key_prefix": "DisabledBundlesFromSiriTCC[",
+    "ui_location_overrides": [
+      {
+        "before_macos_major": 27,
+        "ui_location": "System Settings → Apple Intelligence & Siri → Siri Suggestions & Privacy"
+      }
+    ]
+  },
+  {
+    "id": "multitouch.TrackpadCornerSecondaryClick",
+    "domain": "com.apple.AppleMultitouchTrackpad",
+    "key": "TrackpadCornerSecondaryClick",
+    "source": "defaults",
+    "value_type": "int",
+    "description": "Secondary click set to a corner of the trackpad. Click with Two Fingers is a separate setting",
+    "ui_location": "System Settings → Trackpad → Point & Click → Secondary click",
+    "settings_url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension?PointAndClick",
+    "noise": false,
+    "noise_reason": null,
+    "min_macos": "13.0",
+    "notes": "Measured on macOS 27.3 by choosing each Secondary click option: two fingers = TrackpadRightClick 1, corner 0; bottom right corner = 0, 2; bottom left corner = 0, 1; Off = 0, 0.",
+    "ai_generated": false,
+    "contributed_by_issue": 438,
+    "value_map": {
+      "0": "Off",
+      "1": "Click in Bottom Left Corner",
+      "2": "Click in Bottom Right Corner"
+    }
   }
 ]

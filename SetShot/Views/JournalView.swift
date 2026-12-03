@@ -238,7 +238,7 @@ struct JournalView: View {
             title: rowDescription(domain: entry.domain, key: entry.key, kb: appModel.kb)
                 ?? entry.entryDescription,
             location: kbEntry?.effectiveUILocation(
-                macOSMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+                macOS: ProcessInfo.processInfo.operatingSystemVersion)
                 ?? entry.uiLocation)
         IgnoredSettings.add(setting)
         justIgnored[entry.id] = setting

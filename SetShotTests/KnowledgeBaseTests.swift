@@ -113,17 +113,64 @@ final class KnowledgeBaseTests: XCTestCase {
         ]
         for overrides in [ascending, ascending.reversed()] {
             let e = siriEntry(overrides: Array(overrides))
-            XCTAssertEqual(e.effectiveUILocation(macOSMajor: 15),
+            XCTAssertEqual(e.effectiveUILocation(macOS: v(15)),
                            "System Settings → Siri & Spotlight → Ask Siri")
-            XCTAssertEqual(e.effectiveUILocation(macOSMajor: 26),
+            XCTAssertEqual(e.effectiveUILocation(macOS: v(26)),
                            "System Settings → Apple Intelligence & Siri → Ask Siri")
-            XCTAssertEqual(e.effectiveUILocation(macOSMajor: 27),
+            XCTAssertEqual(e.effectiveUILocation(macOS: v(27)),
                            "System Settings → Siri → Ask Siri")
         }
     }
 
+    private func v(_ major: Int, _ minor: Int = 0) -> OperatingSystemVersion {
+        OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
+    }
+
+    /// Accessibility became Device Control and Data Access in macOS 27.0 and split
+    /// into System & App Protection Override and Accessibility in 27.3: a rename at a
+    /// point release, which a major-version cutoff cannot express.
+    func testAPointReleaseCutoffSeparatesNamesWithinOneMajorVersion() throws {
+        let json = """
+        [{"before_macos_major": 27, "ui_location": "Accessibility"},
+         {"before_macos_major": 28, "before_macos": "27.3", "ui_location": "Device Control and Data Access"}]
+        """
+        let overrides = try JSONDecoder().decode([UILocationOverride].self, from: Data(json.utf8))
+        let e = siriEntry(overrides: overrides)
+        XCTAssertEqual(e.effectiveUILocation(macOS: v(26, 4)), "Accessibility")
+        XCTAssertEqual(e.effectiveUILocation(macOS: v(27, 0)), "Device Control and Data Access")
+        XCTAssertEqual(e.effectiveUILocation(macOS: v(27, 2)), "Device Control and Data Access")
+        XCTAssertEqual(e.effectiveUILocation(macOS: v(27, 3)), "System Settings → Siri → Ask Siri")
+        XCTAssertEqual(e.effectiveUILocation(macOS: v(28, 0)), "System Settings → Siri → Ask Siri")
+    }
+
+    /// Versions of the app from before `before_macos` decode the KB as one array and
+    /// require `before_macos_major` on every override; every override must keep it.
+    func testEveryBundledOverrideKeepsTheMajorVersionOlderAppsRequire() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "BundledKB", withExtension: nil))
+            .appendingPathComponent("settings-kb.json")
+        let raw = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [[String: Any]])
+        for entry in raw {
+            for o in (entry["ui_location_overrides"] as? [[String: Any]]) ?? [] {
+                XCTAssertNotNil(o["before_macos_major"] as? Int, "\(entry["id"] ?? "?")")
+            }
+        }
+    }
+
+    /// macOS 27.3 can limit an app to controlling chosen apps. Each is a row of its own,
+    /// and must not be taken for the all-apps grant, whose service name it begins with.
+    func testAPerAppControlGrantNamesBothApps() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "BundledKB", withExtension: nil))
+            .appendingPathComponent("settings-kb.json")
+        let kb = KnowledgeBase(entries: try JSONDecoder().decode([KBEntry].self, from: Data(contentsOf: url)),
+                               version: 0, updatedAt: nil)
+        let key = "kTCCServiceAccessibilityPerTarget/com.apple.Automator/com.apple.Preview"
+        let entry = try XCTUnwrap(kb.entry(forDomain: "TCC-system", key: key))
+        XCTAssertEqual(rowDescription(entry: entry, key: key), "Permission for Automator to control Preview")
+        XCTAssertEqual(entry.valueMap?["7"], "Ask First")
+    }
+
     func testNoOverridesLeavesTheLocationAlone() {
-        XCTAssertEqual(siriEntry(overrides: []).effectiveUILocation(macOSMajor: 15),
+        XCTAssertEqual(siriEntry(overrides: []).effectiveUILocation(macOS: v(15)),
                        "System Settings → Siri → Ask Siri")
     }
 }

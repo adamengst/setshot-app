@@ -78,15 +78,15 @@ struct ResultsView: View {
         panel.nameFieldStringValue = "SetShot — \(StoredSnapshot.exportComputerName) — "
             + "\(before.exportLabel) vs \(after.exportLabel).\(format.fileExtension)"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let macOSMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let macOS = ProcessInfo.processInfo.operatingSystemVersion
         let text: String
         switch format {
         case .html:
             text = HTMLExporter.export(result: shownDiff, beforeName: before.displayName,
-                                       afterName: after.displayName, macOSMajor: macOSMajor)
+                                       afterName: after.displayName, macOS: macOS)
         case .markdown:
             text = MarkdownExporter.export(result: shownDiff, beforeName: before.displayName,
-                                           afterName: after.displayName, macOSMajor: macOSMajor)
+                                           afterName: after.displayName, macOS: macOS)
         }
         try? text.write(to: url, atomically: true, encoding: .utf8)
     }
@@ -140,7 +140,7 @@ struct ResultsView: View {
             entry: item.entry, domain: item.diff.domain, key: item.diff.key,
             title: rowDescription(entry: item.entry, key: item.diff.key),
             location: item.entry.effectiveUILocation(
-                macOSMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion))
+                macOS: ProcessInfo.processInfo.operatingSystemVersion))
         IgnoredSettings.add(setting)
         justIgnored[item.diff.id] = setting
     }
@@ -782,11 +782,11 @@ private struct RecognizedRow: View {
 
     @State private var showFeedback = false
 
-    private static let macOSMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+    private static let macOS = ProcessInfo.processInfo.operatingSystemVersion
 
     var body: some View {
         let settingsURL = validatedSettingsURL(entry.settingsURL)
-        let uiLocation = entry.effectiveUILocation(macOSMajor: Self.macOSMajor)
+        let uiLocation = entry.effectiveUILocation(macOS: Self.macOS)
 
         HStack(alignment: .top, spacing: 12) {
             SettingsPaneIcon(settingsURL: entry.settingsURL, domain: diff.domain,

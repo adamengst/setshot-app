@@ -29,7 +29,7 @@ final class MarkdownExporterTests: XCTestCase {
         let md = MarkdownExporter.export(
             result: result([(entry(description: "Automatically hide the Dock",
                                    location: "System Settings → Desktop & Dock"), diffLine())]),
-            beforeName: "A", afterName: "B", macOSMajor: 15)
+            beforeName: "A", afterName: "B", macOS: OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
         XCTAssertTrue(md.contains("- [ ] Automatically hide the Dock"), md)
         XCTAssertTrue(md.contains("  - System Settings → Desktop & Dock"), md)
         XCTAssertTrue(md.contains("  - `Off` → `On`"), md)
@@ -37,7 +37,7 @@ final class MarkdownExporterTests: XCTestCase {
 
     func testHeaderNamesTheMacAndTheSnapshots() {
         let md = MarkdownExporter.export(result: result([]), beforeName: "yesterday",
-                                         afterName: "today", macOSMajor: 15)
+                                         afterName: "today", macOS: OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
         XCTAssertTrue(md.hasPrefix("# SetShot — \(StoredSnapshot.exportComputerName)"), md)
         XCTAssertTrue(md.contains("yesterday → today"), md)
         XCTAssertTrue(md.contains("0 recognized changes"), md)
@@ -46,7 +46,7 @@ final class MarkdownExporterTests: XCTestCase {
     func testWarningIsCarriedAcross() {
         let r = DiffResult(recognized: [], unrecognized: [], noise: [], unrecognizedOverflow: 0,
                            limitedAccessWarning: "Something about Full Disk Access.")
-        let md = MarkdownExporter.export(result: r, beforeName: "A", afterName: "B", macOSMajor: 15)
+        let md = MarkdownExporter.export(result: r, beforeName: "A", afterName: "B", macOS: OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
         XCTAssertTrue(md.contains("> Something about Full Disk Access."), md)
     }
 
@@ -55,14 +55,14 @@ final class MarkdownExporterTests: XCTestCase {
         // should be read, so both formats have to carry it.
         let r = DiffResult(recognized: [], unrecognized: [], noise: [], unrecognizedOverflow: 0,
                            limitedAccessWarning: "Something about Full Disk Access.")
-        let html = HTMLExporter.export(result: r, beforeName: "A", afterName: "B", macOSMajor: 15)
+        let html = HTMLExporter.export(result: r, beforeName: "A", afterName: "B", macOS: OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
         XCTAssertTrue(html.contains("class=\"warning\""), "The notice should be styled")
         XCTAssertTrue(html.contains("Something about Full Disk Access."), html.prefix(400).description)
     }
 
     func testHTMLExportOmitsTheWarningWhenThereIsNone() {
         let html = HTMLExporter.export(result: result([]), beforeName: "A", afterName: "B",
-                                       macOSMajor: 15)
+                                       macOS: OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
         XCTAssertFalse(html.contains("class=\"warning\""))
     }
 
@@ -70,7 +70,7 @@ final class MarkdownExporterTests: XCTestCase {
         // A key like Choices[0].Files[0] would otherwise read as a Markdown link.
         let md = MarkdownExporter.export(
             result: result([(entry(description: "Wallpaper [main] display"), diffLine())]),
-            beforeName: "A", afterName: "B", macOSMajor: 15)
+            beforeName: "A", afterName: "B", macOS: OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
         XCTAssertTrue(md.contains("\\[main\\]"), md)
     }
 

@@ -69,14 +69,28 @@ _flatten_plist_stdin() {
 # spawn per file costs far more than the parsing. Falls back to one invocation per
 # file when batch mode is unavailable (see _SETSHOT_BIN_MATCHED above). Both paths emit
 # the same bytes in the same order.
+#
+# Without Full Disk Access, macOS refuses to open the Time Machine, Contacts,
+# Messages, Mail and Home files. Push notifications and known Wi-Fi networks are
+# readable only by root, with or without it. Any file that cannot be opened is asked
+# of cfprefsd instead, by path, after the rest. It hands over the Time Machine
+# settings and an empty dictionary for the others, which adds nothing.
 _flatten_plist_list() {
+  local _all _f
+  _all=$(cat)
   if [ "$_SETSHOT_BIN_MATCHED" = "1" ] && [ -n "$SETSHOT_BIN" ]; then
-    "$SETSHOT_BIN" --flatten-plist-batch 2>/dev/null
+    printf '%s\n' "$_all" | "$SETSHOT_BIN" --flatten-plist-batch 2>/dev/null
   else
-    while IFS= read -r f; do
-      flatten_plist "$f"
+    printf '%s\n' "$_all" | while IFS= read -r _f; do
+      [ -n "$_f" ] && flatten_plist "$_f"
     done
   fi
+  printf '%s\n' "$_all" | while IFS= read -r _f; do
+    [ -n "$_f" ] && [ -e "$_f" ] && [ ! -r "$_f" ] || continue
+    defaults export "${_f%.plist}" - 2>/dev/null \
+      | _flatten_plist_stdin \
+      | sed "s|^|${_f} :: |"
+  done
 }
 
 # Drops Music/TV-related paths unless the user opted into capturing them.
@@ -1775,11 +1789,29 @@ JSEOF
         || echo "TCC-user :: (query failed)"
     fi
 
+    # macOS 27.3 lets System & App Protection Override be limited to chosen apps. The
+    # access table then says only that the grant is limited; the chosen apps are in a
+    # table per service, fine_grained_table_<service>, with the controlled app in
+    # `category`. Those rows are emitted as service/client/target, as Automation's are,
+    # in place of the access row. Earlier versions have no such tables.
     if [ -r "$SYS_TCC" ]; then
       sqlite3 "$SYS_TCC" \
         "SELECT 'TCC-system :: ' || $TCC_SELECT
-         FROM access ORDER BY service, client, indirect_object_identifier;" 2>/dev/null \
+         FROM access
+         WHERE service NOT IN (SELECT substr(name, length('fine_grained_table_') + 1)
+                               FROM sqlite_master
+                               WHERE type = 'table' AND name LIKE 'fine_grained_table_%PerTarget')
+         ORDER BY service, client, indirect_object_identifier;" 2>/dev/null \
         || echo "TCC-system :: (query failed)"
+      sqlite3 "$SYS_TCC" \
+        "SELECT name FROM sqlite_master
+         WHERE type = 'table' AND name LIKE 'fine_grained_table_%PerTarget' ORDER BY name;" 2>/dev/null \
+        | while IFS= read -r _table; do
+            sqlite3 "$SYS_TCC" \
+              "SELECT 'TCC-system :: ' || service || '/' || client || '/' || category || ' = ' || auth_value
+               FROM \"$_table\" ORDER BY client, category;" 2>/dev/null \
+              || echo "TCC-system :: ($_table query failed)"
+          done
     fi
 
     section "SYSTEM STATE"
@@ -2013,15 +2045,15 @@ JSEOF
     # allowed -- the Login Items & Extensions switch, which leaves the item's plist
     # in LAUNCH AGENTS & DAEMONS untouched -- and, as BTM-login, whether each app is
     # on the Open at Login list. Without Full Disk Access, or run
-    # standalone without the app, it prints nothing and the section says so.
+    # standalone without the app, it prints nothing and the section says why.
     _btm=""
-    [ "$_SETSHOT_BIN_MATCHED" = "1" ] && [ -n "$SETSHOT_BIN" ] \
-      && _btm=$("$SETSHOT_BIN" --background-items 2>/dev/null)
-    if [ -n "$_btm" ]; then
-      echo "$_btm"
+    if [ "$_SETSHOT_BIN_MATCHED" = "1" ] && [ -n "$SETSHOT_BIN" ]; then
+      _btm=$("$SETSHOT_BIN" --background-items 2>/dev/null)
+      [ -n "$_btm" ] || _btm="BTM :: (requires Full Disk Access for SetShot)"
     else
-      echo "BTM :: (requires root; run the setshot.sh CLI with --sudo to capture)"
+      _btm="BTM :: (requires the SetShot app, which reads it with Full Disk Access)"
     fi
+    echo "$_btm"
 
     # ── Sudo-elevated captures ────────────────────────────────────────────────
     if [ "$use_sudo" = true ]; then

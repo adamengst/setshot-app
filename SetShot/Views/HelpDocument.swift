@@ -7,13 +7,16 @@ enum HelpContent {
     case section(String)
     case paragraph(String)
     case bullet(String)
+    /// A paragraph that continues a bullet, indented to the bullet's text.
+    case indentedParagraph(String)
     case screenshot(String)
     case indentedScreenshot(String)
 
     /// The item's text with markdown syntax removed, for searching.
     var searchText: String? {
         switch self {
-        case .title(let t), .intro(let t), .section(let t), .paragraph(let t), .bullet(let t):
+        case .title(let t), .intro(let t), .section(let t), .paragraph(let t), .bullet(let t),
+             .indentedParagraph(let t):
             let attr = (try? AttributedString(markdown: t, options: .init(interpretedSyntax: .full))) ?? AttributedString(t)
             return String(attr.characters)
         case .screenshot, .indentedScreenshot:
@@ -25,7 +28,8 @@ enum HelpContent {
 /// Loads and parses the bundled `documentation.md`, which is also the source for
 /// the website's documentation page. Supports the subset of markdown the file
 /// uses: `#` title, `##` sections, paragraphs, `-` bullets, and images
-/// (`![alt](images/Name.png)`, indented when they belong to a bullet). Wrapped
+/// (`![alt](images/Name.png)`). Images and paragraphs indented under a bullet
+/// stay indented. Wrapped
 /// lines are joined with a space. An image's asset-catalog name is its file name
 /// without the extension.
 enum HelpDocument {
@@ -39,6 +43,7 @@ enum HelpDocument {
         var items: [HelpContent] = []
         var pendingText: [String] = []
         var pendingIsBullet = false
+        var pendingIsIndented = false
         var seenSection = false
 
         func flush() {
@@ -46,11 +51,14 @@ enum HelpDocument {
             let text = pendingText.joined(separator: " ")
             if pendingIsBullet {
                 items.append(.bullet(text))
+            } else if pendingIsIndented {
+                items.append(.indentedParagraph(text))
             } else {
                 items.append(seenSection ? .paragraph(text) : .intro(text))
             }
             pendingText = []
             pendingIsBullet = false
+            pendingIsIndented = false
         }
 
         for rawLine in markdown.components(separatedBy: "\n") {
@@ -72,6 +80,7 @@ enum HelpDocument {
                 pendingIsBullet = true
                 pendingText = [String(line.dropFirst(2))]
             } else {
+                if pendingText.isEmpty { pendingIsIndented = rawLine.hasPrefix(" ") }
                 pendingText.append(line)
             }
         }

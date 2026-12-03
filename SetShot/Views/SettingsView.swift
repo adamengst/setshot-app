@@ -173,25 +173,45 @@ struct SettingsView: View {
             OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
     }
 
+    /// macOS 27.3 added two confirmation dialogs to turning on Full Disk Access. The
+    /// first offers to grant chosen folders instead and hides the grant behind
+    /// Bypass System Protections; the second lists what the app will be able to do,
+    /// and Turn On Full Disk Access stays unavailable until each item's OK button has
+    /// been clicked, which changes it to Undo.
+    static var fullDiskAccessNeedsConfirmation: Bool {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0))
+    }
+
+    /// What Full Disk Access opens besides the privacy database: the Background Task
+    /// Management store, the Focus database, and the preference files macOS protects
+    /// (see _flatten_plist_list in setshot.sh). Time Machine is read without it.
+    static let fullDiskAccessCaptures =
+        "login items, Focus, and the settings for Messages, Mail, Contacts, and Home"
+
     private var fdaDescription: AttributedString {
         let readable = Self.perUserPermissionsReadable
+        let captures = Self.fullDiskAccessCaptures
         let what = readable
             ? "which apps have been granted access to the microphone, camera, contacts, and similar resources"
             : "which apps have Full Disk Access, can control your Mac, or can record the screen"
         let note = readable
             ? ""
-            : " macOS 27 doesn\u{2019}t let any app see which apps can use the camera, microphone, contacts, and similar resources."
+            : " (macOS 27 doesn\u{2019}t let any app see which apps can use the camera, microphone, contacts, and similar resources.)"
         if fdaGranted == true {
-            var str = AttributedString("SetShot is detecting \(what).\(note) To turn this off, remove SetShot from the list in ")
+            var str = AttributedString("SetShot is capturing \(captures), and detecting \(what).\(note) To turn this off, remove SetShot from the list in ")
             var link = AttributedString("System Settings \u{2192} Privacy & Security \u{2192} Full Disk Access.")
             link.link = Self.fullDiskAccessSettingsURL
             str += link
             return str
         }
-        var str = AttributedString("For SetShot to detect \(what), it needs Full Disk Access, which must be turned on manually.\(note) You can do so in ")
+        var str = AttributedString("For SetShot to capture \(captures), and to detect \(what), it needs Full Disk Access, which must be turned on manually.\(note) You can do so in ")
         var link = AttributedString("System Settings \u{2192} Privacy & Security \u{2192} Full Disk Access.")
         link.link = Self.fullDiskAccessSettingsURL
         str += link
+        if Self.fullDiskAccessNeedsConfirmation {
+            str += AttributedString(" After you turn on SetShot\u{2019}s switch there, click Bypass System Protections in the first dialog. In the second, click OK next to each item so it changes to Undo, and then click Turn On Full Disk Access.")
+        }
         return str
     }
 

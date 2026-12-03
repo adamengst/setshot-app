@@ -12,6 +12,7 @@ enum IgnoredChangeGroup: String, CaseIterable, Identifiable {
     case soundDevices
     case screenshotMode
     case dnsFromNetwork
+    case wallpaper
 
     var id: String { rawValue }
 
@@ -20,6 +21,7 @@ enum IgnoredChangeGroup: String, CaseIterable, Identifiable {
         case .soundDevices: return "Ignore changes to sound input and output devices"
         case .screenshotMode: return "Ignore screenshot settings changes"
         case .dnsFromNetwork: return "Ignore DNS changes from switching networks"
+        case .wallpaper: return "Ignore wallpaper changes"
         }
     }
 
@@ -37,6 +39,10 @@ enum IgnoredChangeGroup: String, CaseIterable, Identifiable {
             return "Each network you join assigns its own DNS servers and search domains, "
                 + "so moving between networks changes them. DNS servers set manually for a "
                 + "connection are still reported."
+        case .wallpaper:
+            return "Changing the wallpaper, or how it fills the screen, can appear "
+                + "repeatedly if you change it often. The screen saver and the wallpaper's "
+                + "other options are still reported."
         }
     }
 
@@ -67,6 +73,8 @@ enum IgnoredChangeGroup: String, CaseIterable, Identifiable {
             return [
                 ("dns", "domain"),
             ]
+        case .wallpaper:
+            return []
         }
     }
 
@@ -79,6 +87,24 @@ enum IgnoredChangeGroup: String, CaseIterable, Identifiable {
             return [
                 ("dns", "nameserver["),
                 ("dns", "searchdomain["),
+            ]
+        default:
+            return []
+        }
+    }
+
+    /// Settings this group hides by regular expression on the key, for keys with an
+    /// identifier in the middle that a prefix cannot skip.
+    var settingPatterns: [(domain: String, pattern: String)] {
+        switch self {
+        case .wallpaper:
+            // The picture and its placement, for every display, for new displays, and
+            // per display and Space (whose Space identifier is empty for the
+            // across-Spaces choice). Desktop is a wallpaper on its own; Linked is a
+            // wallpaper also shown as the screen saver. Idle (the screen saver), Type,
+            // and options outside Choices, such as aerial shuffle frequency, stay reported.
+            return [
+                ("wallpaper", #"^(AllSpacesAndDisplays|SystemDefault|Spaces\.[^.]*\.Displays\.[^.]+)\.(Desktop|Linked)\.Content\.Choices"#),
             ]
         default:
             return []
@@ -173,12 +199,14 @@ enum IgnoredSettings {
 struct IgnoredChanges {
     private let settings: Set<String>
     private let prefixes: [(domain: String, prefix: String)]
+    private let patterns: [(domain: String, pattern: String)]
 
     init(groups: [IgnoredChangeGroup], individual: [IgnoredSetting] = []) {
         settings = Set(groups.flatMap { $0.settings.map { "\($0.domain)|\($0.key)" } }
             + individual.filter { !$0.isPrefix }.map { "\($0.domain)|\($0.key)" })
         prefixes = groups.flatMap(\.settingPrefixes)
             + individual.filter(\.isPrefix).map { (domain: $0.domain, prefix: $0.key) }
+        patterns = groups.flatMap(\.settingPatterns)
     }
 
     static func current(_ defaults: UserDefaults = .standard) -> IgnoredChanges {
@@ -186,10 +214,11 @@ struct IgnoredChanges {
                        individual: IgnoredSettings.load(defaults))
     }
 
-    var isEmpty: Bool { settings.isEmpty && prefixes.isEmpty }
+    var isEmpty: Bool { settings.isEmpty && prefixes.isEmpty && patterns.isEmpty }
 
     func covers(domain: String, key: String) -> Bool {
         settings.contains("\(domain)|\(key)")
             || prefixes.contains { $0.domain == domain && key.hasPrefix($0.prefix) }
+            || patterns.contains { $0.domain == domain && key.range(of: $0.pattern, options: .regularExpression) != nil }
     }
 }

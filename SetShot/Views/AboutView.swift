@@ -173,6 +173,18 @@ private struct AboutHelpNSTextView: NSViewRepresentable {
                        baseColor: .labelColor,
                        paragraph: paragraphStyle(spacingBefore: 0, spacingAfter: 12))
 
+            case .indentedParagraph(let text):
+                newlineIfNeeded()
+                let p = NSMutableParagraphStyle()
+                p.paragraphSpacing = 6
+                p.lineSpacing = 2
+                p.headIndent = 16
+                p.firstLineHeadIndent = 16
+                append(result, markdown: text,
+                       baseFont: .systemFont(ofSize: 14, weight: .regular),
+                       baseColor: .labelColor,
+                       paragraph: p)
+
             case .bullet(let text):
                 newlineIfNeeded()
                 let style = paragraphStyle(spacingBefore: 0, spacingAfter: 6, bulletIndent: true)
@@ -363,6 +375,8 @@ struct AboutView: View {
             HelpParagraph(text, id: id)
         case .bullet(let text):
             HelpBullet(text, id: id)
+        case .indentedParagraph(let text):
+            HelpParagraph(text, id: id).padding(.leading, 16)
         case .screenshot(let name):
             screenshot(name)
         case .indentedScreenshot(let name):
