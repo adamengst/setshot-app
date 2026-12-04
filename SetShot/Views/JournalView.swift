@@ -218,16 +218,16 @@ struct JournalView: View {
                 justIgnored[entry.id] = nil
             }
         } else {
-            JournalRow(entry: entry, kb: appModel.kb) { note in
+            let commands = [
+                RowCommand(title: "Ignore Changes to This Setting") { ignore(entry) },
+                RowCommand(title: "Delete Entry", isDestructive: true) {
+                    Task { await appModel.deleteJournalEntry(entry) }
+                },
+            ]
+            JournalRow(entry: entry, kb: appModel.kb, commands: commands) { note in
                 Task { await appModel.setJournalNote(entryID: entry.id, note: note) }
             }
-            .contextMenu {
-                Button("Ignore Changes to This Setting") { ignore(entry) }
-                Divider()
-                Button("Delete Entry", role: .destructive) {
-                    Task { await appModel.deleteJournalEntry(entry) }
-                }
-            }
+            .contextMenu { RowCommandMenu(commands: commands) }
         }
     }
 
@@ -257,6 +257,8 @@ struct JournalView: View {
                 .foregroundStyle(.secondary)
         }
         .textSelection(.disabled)
+        // Without a shape, the gap between the date and the count has no menu.
+        .contentShape(Rectangle())
         .contextMenu {
             Button("Delete All from This Comparison", role: .destructive) {
                 Task { await appModel.deleteJournalSection(afterSnapshotId: section.snapshotId) }
@@ -268,16 +270,18 @@ struct JournalView: View {
 private struct JournalRow: View {
     let entry: JournalEntry
     let kb: KnowledgeBase
+    let commands: [RowCommand]
     let onNoteChanged: (String?) -> Void
 
     @State private var feedbackSubmitted = false
     @State private var showFeedback = false
     @State private var noteText: String = ""
-    @FocusState private var noteFocused: Bool
 
-    init(entry: JournalEntry, kb: KnowledgeBase, onNoteChanged: @escaping (String?) -> Void) {
+    init(entry: JournalEntry, kb: KnowledgeBase, commands: [RowCommand],
+         onNoteChanged: @escaping (String?) -> Void) {
         self.entry = entry
         self.kb = kb
+        self.commands = commands
         self.onNoteChanged = onNoteChanged
     }
 
@@ -320,7 +324,8 @@ private struct JournalRow: View {
                         location: location,
                         old: oldFormatted,
                         new: newFormatted,
-                        domain: entry.domain
+                        domain: entry.domain,
+                        commands: commands
                     )
                     Spacer()
                     VStack(alignment: .center, spacing: 0) {
@@ -354,18 +359,12 @@ private struct JournalRow: View {
             // Note field — indented to align with text content (icon 32pt + spacing 12pt)
             HStack(spacing: 0) {
                 Spacer().frame(width: 44)
-                TextField("Add note…", text: $noteText, axis: .vertical)
-                    .textFieldStyle(.plain)
-                    .font(.callout)
-                    .foregroundStyle(noteText.isEmpty ? Color.secondary.opacity(0.5) : Color.red)
-                    .focused($noteFocused)
-                    .onAppear { noteText = entry.userNote ?? "" }
-                    .onChange(of: noteFocused) { isFocused in
-                        guard !isFocused else { return }
-                        let trimmed = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let newNote: String? = trimmed.isEmpty ? nil : trimmed
-                        if newNote != entry.userNote { onNoteChanged(newNote) }
-                    }
+                RowNoteField(text: $noteText, placeholder: "Add note…", commands: commands) {
+                    let trimmed = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let newNote: String? = trimmed.isEmpty ? nil : trimmed
+                    if newNote != entry.userNote { onNoteChanged(newNote) }
+                }
+                .onAppear { noteText = entry.userNote ?? "" }
             }
         }
         .padding(12)

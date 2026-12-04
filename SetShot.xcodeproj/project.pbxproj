@@ -75,6 +75,7 @@
 		B45D0A7279309CB79EEB5996 /* BaseSnapshots in Resources */ = {isa = PBXBuildFile; fileRef = 872734B24900BAE17D6A0324 /* BaseSnapshots */; };
 		B74A01837CB74A030348BCF6 /* SubmissionValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D836DE53E5AF34A38E8F2873 /* SubmissionValidatorTests.swift */; };
 		BB9F0C4D0A229CE243180810 /* BundledKB in Resources */ = {isa = PBXBuildFile; fileRef = E171A1A69881D72B35EBF75E /* BundledKB */; };
+		C3B95AAC58E3B8E0F92BB438 /* RowTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F65EF68CBEACC9FC162A7484 /* RowTextView.swift */; };
 		C5E4365E5E444565CB9D5ED2 /* MediaMarkerScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D7866FF9C9275D6B22D723 /* MediaMarkerScopeTests.swift */; };
 		C7451D4D8270DFC5253AD908 /* MarkdownExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E699EC4FFB8C95444A5FCB03 /* MarkdownExporterTests.swift */; };
 		C8DFA03A24CEBDE470D21011 /* AudioDeviceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC69D8F23D9E610D97D66EA /* AudioDeviceNames.swift */; };
@@ -210,6 +211,7 @@
 		E72AC14B219D846FA2255443 /* SubmissionValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmissionValidator.swift; sourceTree = "<group>"; };
 		E8FFE9A6FF3ED45FC4C95350 /* SetShotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SetShotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF4F0C992FB292A44537A04D /* StoredSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredSnapshot.swift; sourceTree = "<group>"; };
+		F65EF68CBEACC9FC162A7484 /* RowTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowTextView.swift; sourceTree = "<group>"; };
 		F6DC2A921ED003213349A822 /* JournalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalStore.swift; sourceTree = "<group>"; };
 		F6EAED90ABE85AC21072969C /* LaunchArgumentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchArgumentsTests.swift; sourceTree = "<group>"; };
 		F7A0EB091BBE2B5BE9042963 /* DiffExplainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffExplainer.swift; sourceTree = "<group>"; };
@@ -274,6 +276,7 @@
 				B1CCB5A46AF855D9998F53D5 /* ReadyView.swift */,
 				53F8A1D0A17B7C3AC861E7A9 /* ReleaseNotesView.swift */,
 				66A182A3E724717177EE351D /* ResultsView.swift */,
+				F65EF68CBEACC9FC162A7484 /* RowTextView.swift */,
 				30017B093D6AC6D842717D78 /* SettingsPaneIcon.swift */,
 				040F5608E284333E4CDB0C21 /* SettingsView.swift */,
 				59B5F566BCF5465D0E537F1E /* SnapshotLibraryView.swift */,
@@ -552,6 +555,7 @@
 				A5906661B8264FCD5B817DE6 /* ReadyView.swift in Sources */,
 				7743F116DF1E7C882CE9E1EE /* ReleaseNotesView.swift in Sources */,
 				E2E28FD6BDB9AB7D40EF464C /* ResultsView.swift in Sources */,
+				C3B95AAC58E3B8E0F92BB438 /* RowTextView.swift in Sources */,
 				944E4312B5E0726F5FC7C28F /* SchedulerManager.swift in Sources */,
 				750961F0FB45F04AB158FB6A /* SetShotApp.swift in Sources */,
 				7657036547D21AA8777CD4C2 /* SettingsPaneIcon.swift in Sources */,

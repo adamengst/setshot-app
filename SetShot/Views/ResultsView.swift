@@ -123,12 +123,13 @@ struct ResultsView: View {
                             justIgnored[item.diff.id] = nil
                         }
                     } else {
-                        RecognizedRow(entry: item.entry, diff: item.diff,
+                        let commands = [
+                            RowCommand(title: "Ignore Changes to This Setting") { ignore(item) },
+                        ]
+                        RecognizedRow(entry: item.entry, diff: item.diff, commands: commands,
                                       feedbackSubmittedIDs: feedbackSubmittedIDs,
                                       onMarkFeedbackSubmitted: { feedbackSubmittedIDs.insert($0) })
-                        .contextMenu {
-                            Button("Ignore Changes to This Setting") { ignore(item) }
-                        }
+                        .contextMenu { RowCommandMenu(commands: commands) }
                     }
                 }
             }
@@ -536,33 +537,26 @@ func displayName(forUUID uuid: String) -> String? {
 }
 
 func recognizedRowText(description: String, location: String?, old: String, new: String,
-                       domain: String = "") -> some View {
+                       domain: String = "", commands: [RowCommand]) -> some View {
     let bodyFont  = NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .medium)
     let calloutFont = NSFont.systemFont(ofSize: NSFont.systemFontSize - 1)
     let monoFont  = NSFont.monospacedSystemFont(ofSize: NSFont.systemFontSize - 1, weight: .regular)
-    func para(_ spacing: CGFloat) -> NSParagraphStyle {
-        let s = NSMutableParagraphStyle(); s.paragraphSpacing = spacing; return s
-    }
+    let paragraph = NSMutableParagraphStyle()
+    paragraph.lineSpacing = 4
     let ns = NSMutableAttributedString()
-    ns.append(NSAttributedString(string: description, attributes: [
-        .font: bodyFont, .paragraphStyle: para(location != nil ? 3 : 8)
-    ]))
-    if let location {
-        ns.append(NSAttributedString(string: "\n" + location, attributes: [
-            .font: calloutFont, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: para(8)
+    func append(_ string: String, _ font: NSFont, _ color: NSColor) {
+        ns.append(NSAttributedString(string: string, attributes: [
+            .font: font, .foregroundColor: color, .paragraphStyle: paragraph,
         ]))
     }
+    append(description, bodyFont, .labelColor)
+    if let location { append("\n" + location, calloutFont, .secondaryLabelColor) }
     let oldDisplay = old.isEmpty ? missingValueText(counterpart: new, isAfter: false, domain: domain) : old
     let newDisplay = new.isEmpty ? missingValueText(counterpart: old, isAfter: true, domain: domain) : new
-    ns.append(NSAttributedString(string: "\n" + oldDisplay,
-        attributes: [.font: monoFont, .foregroundColor: NSColor.systemOrange]))
-    ns.append(NSAttributedString(string: "  \u{2192}  ",
-        attributes: [.font: monoFont, .foregroundColor: NSColor.secondaryLabelColor]))
-    ns.append(NSAttributedString(string: newDisplay,
-        attributes: [.font: monoFont, .foregroundColor: NSColor.systemBlue]))
-    return Text(AttributedString(ns))
-        .lineSpacing(4)
-        .fixedSize(horizontal: false, vertical: true)
+    append("\n" + oldDisplay, monoFont, .systemOrange)
+    append("  \u{2192}  ", monoFont, .secondaryLabelColor)
+    append(newDisplay, monoFont, .systemBlue)
+    return RowTextView(text: ns, commands: commands)
 }
 
 /// What a side of a change with no value shows.
@@ -777,6 +771,7 @@ struct IgnoredRowNotice: View {
 private struct RecognizedRow: View {
     let entry: KBEntry
     let diff: DiffLine
+    let commands: [RowCommand]
     let feedbackSubmittedIDs: Set<String>
     let onMarkFeedbackSubmitted: (String) -> Void
 
@@ -805,7 +800,8 @@ private struct RecognizedRow: View {
                     new: formatValue(diff.afterValue, key: diff.key,
                                      valueMap: entry.valueMap, detail: diff.afterDetail,
                                      valueType: entry.valueType, counterpart: diff.beforeValue),
-                    domain: diff.domain
+                    domain: diff.domain,
+                    commands: commands
                 )
                 Spacer()
                 VStack(alignment: .center, spacing: 0) {
