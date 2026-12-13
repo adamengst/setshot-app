@@ -102,6 +102,12 @@ struct SnapshotLibraryView: View {
         .onReceive(NotificationCenter.default.publisher(for: .setshotOpenSettings)) { _ in
             activeTab = .settings
         }
+        // The same command, when it had to open this window first.
+        .onAppear {
+            guard appModel.nextWindowShowsSettings else { return }
+            appModel.nextWindowShowsSettings = false
+            activeTab = .settings
+        }
         .alert("Error", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }

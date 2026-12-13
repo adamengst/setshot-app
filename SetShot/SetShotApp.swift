@@ -11,7 +11,7 @@ struct SetShotApp: App {
         CommandLine.arguments.contains(LaunchArguments.backgroundSnapshot)
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: MainWindow.sceneID) {
             if Self.isBackgroundLaunch {
                 // Headless mode: AppDelegate handles the snapshot; show nothing.
                 EmptyView().frame(width: 0, height: 0)
@@ -37,12 +37,7 @@ struct SetShotApp: App {
                 }
             }
             CommandGroup(after: .appInfo) {
-                // Settings is a tab in the main window rather than its own window, so
-                // the command tells the window to switch rather than opening anything.
-                Button("Settings…") {
-                    NotificationCenter.default.post(name: .setshotOpenSettings, object: nil)
-                }
-                .keyboardShortcut(",", modifiers: .command)
+                SettingsCommand(appModel: appModel)
 
                 // Also unavailable under translocation: Sparkle cannot replace an app
                 // running from a read-only mount at a path that is not where it lives,
@@ -82,6 +77,38 @@ struct SetShotApp: App {
         }
         .defaultSize(width: 720, height: 540)
 
+    }
+}
+
+enum MainWindow {
+    static let sceneID = "main"
+
+    /// The frontmost main window, or failing that one in the Dock. Nil when every main
+    /// window is closed, even if a comparison or About window is still open.
+    static var open: NSWindow? {
+        NSApp.orderedWindows.first { $0.title == "SetShot" && $0.isVisible }
+            ?? NSApp.windows.first { $0.title == "SetShot" && $0.isMiniaturized }
+    }
+}
+
+/// Settings is a tab in the main window rather than its own window, so the command
+/// brings that window forward and tells it to switch. With no main window to receive
+/// the message, it opens one that starts on the Settings tab.
+private struct SettingsCommand: View {
+    let appModel: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Settings…") {
+            if let window = MainWindow.open {
+                window.makeKeyAndOrderFront(nil)
+                NotificationCenter.default.post(name: .setshotOpenSettings, object: nil)
+            } else {
+                appModel.nextWindowShowsSettings = true
+                openWindow(id: MainWindow.sceneID)
+            }
+        }
+        .keyboardShortcut(",", modifiers: .command)
     }
 }
 

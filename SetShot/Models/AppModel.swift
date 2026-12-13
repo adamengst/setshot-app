@@ -15,6 +15,10 @@ class AppModel: ObservableObject {
     @Published var journal: [JournalEntry] = []
     @Published var comparisons: [UUID: ComparisonRecord] = [:]
 
+    /// Set when the Settings command has to open a main window, so that window starts
+    /// on its Settings tab. The window clears it.
+    var nextWindowShowsSettings = false
+
     private let store = SnapshotStore.shared
     private let journalStore = JournalStore.shared
 
