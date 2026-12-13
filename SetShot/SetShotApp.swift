@@ -6,11 +6,15 @@ struct SetShotApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appModel = AppModel()
     @StateObject private var updaterState = UpdaterState()
+    @Environment(\.openWindow) private var openWindow
 
     private static let isBackgroundLaunch =
         CommandLine.arguments.contains(LaunchArguments.backgroundSnapshot)
 
     var body: some Scene {
+        // AppDelegate has no access to SwiftUI's environment, so hand it the action.
+        let _ = MainWindow.openNew = { openWindow(id: MainWindow.sceneID) }
+
         WindowGroup(id: MainWindow.sceneID) {
             if Self.isBackgroundLaunch {
                 // Headless mode: AppDelegate handles the snapshot; show nothing.
@@ -82,6 +86,10 @@ struct SetShotApp: App {
 
 enum MainWindow {
     static let sceneID = "main"
+
+    /// Opens another main window. Set when SwiftUI evaluates the app's scenes, which
+    /// happens before launching finishes.
+    static var openNew: (() -> Void)?
 
     /// The frontmost main window, or failing that one in the Dock. Nil when every main
     /// window is closed, even if a comparison or About window is still open.
@@ -416,9 +424,23 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             // View menu does not exist yet.
             DispatchQueue.main.async {
                 Self.hideViewMenu()
+                Self.ensureMainWindow()
                 Self.warnIfTranslocated()
             }
         }
+    }
+
+    /// Opens the main window if launching did not.
+    ///
+    /// SwiftUI creates the default window only for an app that comes to the front, so
+    /// after a quit with no window open, a launch that stays in the background has no
+    /// saved window to restore and shows nothing. Restored windows already exist by now.
+    /// Scheduled snapshot runs never get here, since they are meant to have no window.
+    private static func ensureMainWindow() {
+        // Not `MainWindow.open`: a window being restored to the Dock is neither visible
+        // nor miniaturized yet, and opening another would leave two.
+        guard !NSApp.windows.contains(where: { $0.title == "SetShot" }) else { return }
+        MainWindow.openNew?()
     }
 
     /// Offers to move SetShot into Applications when it is running translocated.
