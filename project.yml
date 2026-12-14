@@ -56,8 +56,8 @@ targets:
         SWIFT_VERSION: 5.9
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "49"
+        MARKETING_VERSION: "1.1.1"
+        CURRENT_PROJECT_VERSION: "50"
         INFOPLIST_KEY_CFBundleDisplayName: SetShot
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
         INFOPLIST_KEY_NSAppleMusicUsageDescription: "SetShot reads Music, TV, and media settings to detect changes to your media preferences."

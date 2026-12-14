@@ -1,3 +1,17 @@
+## 1.1.1
+
+- **Fixed: renamed snapshots stuck on “Today”** — If you renamed a snapshot by adding a note to a name like “Today at 11:14 AM”, SetShot saved the word “Today” as part of the name, so it still said “Today” days later. The same thing happened with “Yesterday”. The Rename field now starts with the date, and names already saved that way show the right date and keep your note. Thanks to Simon for reporting this in TidBITS Talk.
+
+- **Fixed: Time Machine disks reported as removed** — On a Mac that backs up to two or more Time Machine disks, a comparison could say that one had been removed when it was still set up. It depended on which disk Time Machine had backed up to last. Comparisons that use your existing snapshots are fixed too, but entries already in the Journal stay until you delete them.
+
+- **One row for each Time Machine disk** — Adding or removing a backup disk used to fill three rows with the same long description. Now there's one row, with the disk's name.
+
+- **Fixed: missing commands when Control-clicking text** — In a comparison or the Journal, Control-clicking the text in a row showed only the standard text commands, so you had to click an empty part of the row to find **Ignore Changes to This Setting**. The menu now includes SetShot's commands wherever you click in the row. In the Journal, you can also Control-click anywhere across a date header, and pressing Return saves a note. Props to Robert Mohns for turning me on to the fix.
+
+- **Fixed: Settings command with no window open** — Choosing **SetShot → Settings** did nothing if you had closed the main window. It now opens the window and shows Settings. Jonathan Young gets the Subtle Bug Identification of the Week award for noticing this.
+
+- **Fixed: launching without a window** — If you quit SetShot with its window closed, and it later launched in the background, no window appeared. Now one does, except when SetShot is taking a scheduled snapshot.
+
 ## 1.1
 
 - **Ignore a single setting** — If a setting keeps turning up in comparisons and you don't care about it, Control-click it in a comparison or the Journal and choose **Ignore Changes to This Setting**. SetShot then leaves it out of comparisons, the Journal, and notifications. Settings you've ignored are listed in the Ignored Changes section of Settings, where you can click **Stop Ignoring** to start reporting a setting again.
