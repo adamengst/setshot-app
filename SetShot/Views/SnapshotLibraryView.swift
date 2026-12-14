@@ -463,7 +463,7 @@ private struct SnapshotRow: View {
             if !snapshot.isBaseSnapshot {
                 Divider()
                 Button("Rename") {
-                    editText = snapshot.displayName
+                    editText = snapshot.renameText
                     isEditing = true
                 }
                 Button("Show in Finder") {
@@ -493,6 +493,8 @@ private struct SnapshotRow: View {
     private func commitRename() {
         let trimmed = editText.trimmingCharacters(in: .whitespaces)
         isEditing = false
+        // Clicking away commits too, and an untouched field is not a new name.
+        guard trimmed != snapshot.renameText else { return }
         onRename(trimmed)
     }
 }

@@ -51,20 +51,45 @@ struct StoredSnapshot: Identifiable, Sendable {
     /// still sitting in a folder next week, or opened on another Mac.
     var exportLabel: String {
         if let label = baseDisplayName { return label }
-        if let label = customLabel { return label }
+        if let label { return label }
         return Self.filenameDateFormatter.string(from: date)
     }
 
     var displayName: String {
         if let label = baseDisplayName { return label }
-        if let label = customLabel { return label }
+        if let label { return label }
         let cal = Calendar.current
         if cal.isDateInToday(date) {
-            return "Today at \(date.formatted(.dateTime.hour().minute()))"
+            return "Today at \(timeText)"
         } else if cal.isDateInYesterday(date) {
-            return "Yesterday at \(date.formatted(.dateTime.hour().minute()))"
+            return "Yesterday at \(timeText)"
         } else {
-            return date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
+            return absoluteDateText
         }
+    }
+
+    /// What the Rename field starts with. A name is saved as typed, so this must not
+    /// say "Today": it would still say so next week.
+    var renameText: String { label ?? absoluteDateText }
+
+    /// The custom label, with a saved "Today at 11:14 AM" turned back into a date.
+    /// Through 1.1 the Rename field started with `displayName`, so adding a note to the
+    /// end saved the relative day too. Only text matching this snapshot's own time is
+    /// replaced, which leaves alone anything the user typed for another reason.
+    private var label: String? {
+        guard let customLabel else { return nil }
+        for day in ["Today", "Yesterday"] {
+            let saved = "\(day) at \(timeText)"
+            if customLabel.hasPrefix(saved) {
+                return absoluteDateText + customLabel.dropFirst(saved.count)
+            }
+        }
+        return customLabel
+    }
+
+    private var timeText: String { date.formatted(.dateTime.hour().minute()) }
+
+    private var absoluteDateText: String {
+        date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
     }
 }

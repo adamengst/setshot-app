@@ -76,6 +76,7 @@
 		B74A01837CB74A030348BCF6 /* SubmissionValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D836DE53E5AF34A38E8F2873 /* SubmissionValidatorTests.swift */; };
 		BB9F0C4D0A229CE243180810 /* BundledKB in Resources */ = {isa = PBXBuildFile; fileRef = E171A1A69881D72B35EBF75E /* BundledKB */; };
 		C3B95AAC58E3B8E0F92BB438 /* RowTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F65EF68CBEACC9FC162A7484 /* RowTextView.swift */; };
+		C5D58CD1AF9D481473F739A4 /* SnapshotLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E665786A5CD9A2D009DEE8 /* SnapshotLabelTests.swift */; };
 		C5E4365E5E444565CB9D5ED2 /* MediaMarkerScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D7866FF9C9275D6B22D723 /* MediaMarkerScopeTests.swift */; };
 		C7451D4D8270DFC5253AD908 /* MarkdownExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E699EC4FFB8C95444A5FCB03 /* MarkdownExporterTests.swift */; };
 		C8DFA03A24CEBDE470D21011 /* AudioDeviceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC69D8F23D9E610D97D66EA /* AudioDeviceNames.swift */; };
@@ -169,6 +170,7 @@
 		7623F1A934E389CBFD1CE75F /* UpdaterStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterStateTests.swift; sourceTree = "<group>"; };
 		77124B45F467CD55260DF560 /* SetShot.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SetShot.entitlements; sourceTree = "<group>"; };
 		78E54FFE685F4C0170A297ED /* AboutPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutPanelView.swift; sourceTree = "<group>"; };
+		83E665786A5CD9A2D009DEE8 /* SnapshotLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotLabelTests.swift; sourceTree = "<group>"; };
 		872734B24900BAE17D6A0324 /* BaseSnapshots */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BaseSnapshots; path = SetShot/Resources/BaseSnapshots; sourceTree = SOURCE_ROOT; };
 		884A5EDA61C452330F26ED01 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		8C893A2030276A4A2FE4EA80 /* KBFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KBFeedbackView.swift; sourceTree = "<group>"; };
@@ -374,6 +376,7 @@
 				56337C0C5734694DAC6AF23D /* SchedulerManagerTests.swift */,
 				CE2EF545D09952812EAF3D74 /* SnapshotContractTests.swift */,
 				6A7736E177712CDB876EA6AA /* SnapshotFileNameTests.swift */,
+				83E665786A5CD9A2D009DEE8 /* SnapshotLabelTests.swift */,
 				E388D72395C6EBFAE503B89A /* SnapshotRunnerTests.swift */,
 				C431D63A72455BB3A4661ECC /* SubmissionServiceTests.swift */,
 				D836DE53E5AF34A38E8F2873 /* SubmissionValidatorTests.swift */,
@@ -607,6 +610,7 @@
 				86794221C9047A702E3E5D88 /* SchedulerManagerTests.swift in Sources */,
 				044DB3DFE964D0945D5CE9E7 /* SnapshotContractTests.swift in Sources */,
 				FF44A6517247619CDAE0F4F2 /* SnapshotFileNameTests.swift in Sources */,
+				C5D58CD1AF9D481473F739A4 /* SnapshotLabelTests.swift in Sources */,
 				31268C480910DA4699CD5F8E /* SnapshotRunnerTests.swift in Sources */,
 				D2F9C0255CEEAE045CB630DB /* SubmissionServiceTests.swift in Sources */,
 				B74A01837CB74A030348BCF6 /* SubmissionValidatorTests.swift in Sources */,
