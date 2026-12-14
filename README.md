@@ -1,4 +1,4 @@
-# SetShot 1.1
+# SetShot 1.1.1
 
 SetShot takes a snapshot of the macOS settings on your Mac, then compares two snapshots to show what changed and what each change means. Reasons to use it:
 
