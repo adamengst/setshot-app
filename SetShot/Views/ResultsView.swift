@@ -495,8 +495,22 @@ func rowDescription(domain: String, key: String, kb: KnowledgeBase) -> String? {
     return domain == "wallpaper" ? wallpaperDescription(key: key) : nil
 }
 
+/// One KB entry covers every field of every Time Machine disk, so its description had to
+/// list them all and ended in a piece of the key, "— 1].Name".
+func timeMachineDescription(key: String) -> String? {
+    guard key.hasPrefix("destination["), let dot = key.lastIndex(of: ".") else { return nil }
+    switch key[key.index(after: dot)...] {
+    case "Name": return "Time Machine backup disk"
+    case "Kind": return "Whether a Time Machine backup disk is local or on the network"
+    case "URL":  return "Network address of a Time Machine backup disk"
+    case "ID":   return "Time Machine's identifier for a backup disk"
+    default:     return nil
+    }
+}
+
 func rowDescription(entry: KBEntry, key: String) -> String {
     if entry.domain == "wallpaper", let built = wallpaperDescription(key: key) { return built }
+    if entry.domain == "timemachine", let built = timeMachineDescription(key: key) { return built }
     let base = entry.description ?? key
     guard let subject = rowSubject(entry: entry, key: key) else {
         return base.replacingOccurrences(of: "{subject}", with: "")
@@ -573,9 +587,9 @@ func recognizedRowText(description: String, location: String?, old: String, new:
 /// claim the app went (submissions issues 372, 373). "Removed" is true of all three.
 func missingValueText(counterpart: String, isAfter: Bool, domain: String = "") -> String {
     if domain == "BTM" || domain == "BTM-system" || domain == "BTM-login" { return isAfter ? "Removed" : "Not listed" }
-    // A Time Machine destination that is absent means there was no backup disk, and
-    // "(none)" in that spot read as SetShot saying Time Machine had nothing set up.
-    if domain == "timemachine" { return isAfter ? "Removed" : "No backup disk" }
+    // "(none)" in this spot read as SetShot saying Time Machine had nothing set up, and
+    // "No backup disk" was wrong for a second disk.
+    if domain == "timemachine" { return isAfter ? "Removed" : "Not set up" }
     guard counterpart.lowercased() == "installed" else { return "(none)" }
     return isAfter ? "Removed" : "Not installed"
 }

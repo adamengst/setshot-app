@@ -29,8 +29,9 @@ struct DiffEngine {
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         try FileManager.default.copyItem(at: bundledScript, to: scriptCopy)
-        try before.rawOutput.write(to: beforeFile, atomically: true, encoding: .utf8)
-        try after.rawOutput.write(to: afterFile, atomically: true, encoding: .utf8)
+        let aligned = TimeMachineDisks.align(before: before.rawOutput, after: after.rawOutput)
+        try aligned.before.write(to: beforeFile, atomically: true, encoding: .utf8)
+        try aligned.after.write(to: afterFile, atomically: true, encoding: .utf8)
 
         let diffOutput = try await captureProcess(
             executable: "/bin/bash",
@@ -298,6 +299,15 @@ struct DiffEngine {
         // on or off still shows, as AppleInterfaceStyleSwitchesAutomatically.
         if Self.appearanceIsAuto(beforeSnapshot), Self.appearanceIsAuto(afterSnapshot) {
             pairs.removeAll { $0.domain == "NSGlobalDomain" && $0.key == "AppleInterfaceStyle" }
+        }
+
+        // A Time Machine disk that comes or goes takes its kind, address and ID with it.
+        // Its name says that in one row; the others would only repeat it.
+        let namedDisks = Set(pairs.filter { $0.domain == "timemachine" && $0.key.hasSuffix("].Name") }
+            .map { $0.key.dropLast("Name".count) })
+        pairs.removeAll { pair in
+            pair.domain == "timemachine" && !pair.key.hasSuffix("].Name")
+                && namedDisks.contains { pair.key.hasPrefix($0) }
         }
 
         var recognized: [(entry: KBEntry, diff: DiffLine)] = []

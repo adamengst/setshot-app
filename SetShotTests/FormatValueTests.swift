@@ -625,8 +625,16 @@ final class TwoPartGrantSubjectTests: XCTestCase {
     // MARK: - Time Machine destinations (issue 466)
 
     func testAMissingTimeMachineDiskSaysSo() {
-        XCTAssertEqual(missingValueText(counterpart: "Chronos", isAfter: false, domain: "timemachine"), "No backup disk")
+        XCTAssertEqual(missingValueText(counterpart: "Chronos", isAfter: false, domain: "timemachine"), "Not set up")
         XCTAssertEqual(missingValueText(counterpart: "Chronos", isAfter: true, domain: "timemachine"), "Removed")
+    }
+
+    func testTimeMachineDescriptionsHaveNoKeyFragments() {
+        XCTAssertEqual(timeMachineDescription(key: "destination[1].Name"), "Time Machine backup disk")
+        for field in ["Name", "Kind", "URL", "ID"] {
+            XCTAssertEqual(timeMachineDescription(key: "destination[1].\(field)")?.contains("]"), false)
+        }
+        XCTAssertNil(timeMachineDescription(key: "destination[0].tmutil"))
     }
 
     // MARK: - Login Items & Extensions records (issues 372, 373)

@@ -1969,7 +1969,9 @@ JSEOF
     # between any two snapshots taken at different moments.
     tmutil destinationinfo 2>/dev/null | awk '
       BEGIN { n = -1 }
-      /^=+$/ { n++; next }
+      # The disk backed up to last has "> " in front of its divider. Missing that ran
+      # two disks together, so the second one vanished (submissions issue 510).
+      /^(> *)?=+$/ { n++; next }
       # With no backup disk, tmutil prints "tmutil: No destinations configured."
       # Read as a field, that became destination[0].tmutil, and setting up a disk
       # later showed "No destinations configured. → (none)", as if the disk were gone.
