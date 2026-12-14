@@ -56,6 +56,17 @@ MOUNT="$(hdiutil attach "$RW" -noverify -noautoopen -plist \
 FINDER_VOL="$(basename "$MOUNT")"
 [ "$FINDER_VOL" = "$VOLNAME" ] || echo "    note: mounted as \"$FINDER_VOL\" (a volume named \"$VOLNAME\" was already mounted)"
 
+# Finder can take a few seconds to notice a new volume, and asking for it sooner fails
+# with "Can't get disk".
+SEEN=false
+for _ in $(seq 1 30); do
+  SEEN="$(osascript -e 'on run argv' -e 'tell application "Finder" to return exists disk (item 1 of argv)' \
+    -e 'end run' "$FINDER_VOL" 2>/dev/null || echo false)"
+  [ "$SEEN" = "true" ] && break
+  sleep 1
+done
+[ "$SEEN" = "true" ] || { echo "Finder never saw the volume \"$FINDER_VOL\""; exit 1; }
+
 osascript - "$FINDER_VOL" "$WIDTH" "$((HEIGHT + TITLEBAR))" "$ICON_SIZE" \
              "$APP_X" "$APP_Y" "$APPS_X" "$APPS_Y" "$(basename "$APP")" <<'APPLESCRIPT'
 on run argv
